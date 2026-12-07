@@ -6,7 +6,8 @@ const { DatabaseSync } = require('node:sqlite');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
-const db = new DatabaseSync(path.join(ROOT, 'digital-games.sqlite'));
+const DB_PATH = process.env.DB_PATH || path.join(ROOT, 'digital-games.sqlite');
+const db = new DatabaseSync(DB_PATH);
 
 db.exec(`
 PRAGMA foreign_keys=ON;
@@ -500,19 +501,24 @@ const server = http.createServer(async (req, res) => {
 
     if (p.startsWith('/api/')) return send(404, { error: 'API route not found.' });
 
-    const file = p === '/' ? 'index.html' : path.join('public', decodeURIComponent(p.slice(1)));
-    const resolved = path.resolve(ROOT, file);
-    if (!resolved.startsWith(path.resolve(ROOT, 'public')) && p !== '/') return send(403, { error: 'Forbidden' });
-    if (p === '/' && fs.existsSync(path.join(ROOT, 'public/index.html'))) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return fs.createReadStream(path.join(ROOT, 'public/index.html')).pipe(res);
+    const publicDir = path.resolve(ROOT, 'public');
+    const rel = p === '/' ? 'index.html' : decodeURIComponent(p.slice(1));
+    const resolved = path.resolve(publicDir, rel);
+    // Stay inside public/ (trailing separator blocks sibling dirs like public-x) and never serve dotfiles such as public/.git.
+    if (!resolved.startsWith(publicDir + path.sep) || rel.split(/[\\/]/).some((seg) => seg.startsWith('.'))) {
+      return send(404, { error: 'Not found' });
     }
-    if (!fs.existsSync(resolved)) return send(404, { error: 'Not found' });
+    const stat = fs.statSync(resolved, { throwIfNoEntry: false });
+    if (!stat?.isFile()) return send(404, { error: 'Not found' }); // directories used to crash the stream
+    const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json' };
     res.writeHead(200, {
-      'Content-Type': resolved.endsWith('.css') ? 'text/css' : resolved.endsWith('.js') ? 'text/javascript' : 'application/octet-stream',
+      'Content-Type': types[path.extname(resolved).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
     });
-    return fs.createReadStream(resolved).pipe(res);
+    return fs.createReadStream(resolved).on('error', () => res.destroy()).pipe(res);
   } catch (e) {
     console.error(e);
     return send(500, { error: 'Something went wrong. Please try again.' });
@@ -917,4 +923,4 @@ function doAction(a, b, user, send) {
   return bad('Unknown action.', 404);
 }
 
-server.listen(PORT, () => console.log(`VaultKey Digital Games running at http://localhost:${PORT}`));
+server.listen(PORT, '0.0.0.0', () => console.log(`VaultKey Digital Games running on port ${PORT}`));

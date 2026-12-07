@@ -1,4 +1,4 @@
-# Vaultkey — Digital Games Store & Management
+# GameHub — Digital Games Store & Management
 
 A responsive digital game storefront and operations console built with Node.js, vanilla JavaScript, and SQLite. Customers can discover PC games, compare prices, platforms, and system requirements, place orders, record a demo payment method, and receive activation keys in their library. Admins and permissioned employees manage the catalog, suppliers, key stock, orders, payments, and reports.
 
@@ -10,17 +10,38 @@ A responsive digital game storefront and operations console built with Node.js, 
 
 Set `PORT` to use another local port. SQLite creates `digital-games.sqlite` in this folder at first launch. Back up that file to preserve store data. Sample users, catalog entries, suppliers, keys, and one completed order are added only when the database is first created.
 
+## Publish the website preview
+
+The `public` folder contains the browser page. A GitHub Actions workflow in `.github/workflows/pages.yml` publishes that folder to GitHub Pages when you push to `main`.
+
+1. Create an empty GitHub repository named `digital-games-store` (skip adding a README, license, or `.gitignore` on GitHub).
+2. From PowerShell, open this project folder and run:
+
+   ```powershell
+   git init -b main
+   git add .
+   git status
+   git commit -m "Initial GameHub store"
+   git remote add origin https://github.com/YOUR-USERNAME/digital-games-store.git
+   git push -u origin main
+   ```
+
+3. Before committing, confirm `git status` does not list any `.sqlite` database files. The included `.gitignore` excludes those files and environment secrets.
+4. On GitHub, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+5. When the Actions workflow succeeds, open its deployment URL. The usual project URL is `https://YOUR-USERNAME.github.io/digital-games-store/`.
+
+GitHub Pages serves static files. The current GameHub page stores its demo state in each visitor's browser, so different visitors do not share orders or inventory. GitHub Pages does not run `server.js` or SQLite. For shared accounts and data, deploy the Node server to a web host instead, connect the page to its API, and configure persistent storage. The server accepts `PORT` and `DB_PATH`; on Render, for example, attach a disk mounted at `/var/data` and set `DB_PATH=/var/data/digital-games.sqlite`. Render's default filesystem is temporary and persistent disks require a paid web service ([Render deployment guide](https://render.com/docs/web-services), [disk documentation](https://render.com/docs/disks)).
+
 ## Demo accounts
 
 | Role | Username | Password |
 | --- | --- | --- |
-| Administrator | `admin` | `Admin123!` |
-| Employee | `jordan` | `Staff123!` |
-| Employee (catalog and orders) | `elena` | `Staff123!` |
-| Customer | `maya` | `Player123!` |
-| Customer | `alex` | `Player123!` |
+| Administrator | `rohit` | `test123!` |
+| Employee | `saurav` | `test123!` |
+| Employee (catalog and orders) | `sumit` | `test123!` |
+| Customer | `ashwani` | `test123!` |
 
-New public registrations always receive the Customer role. An administrator can create employee accounts and set permissions for catalog management, inventory, order/payment management, and reports.
+These are local demo credentials for the Node API. Do not expose them on a public backend; replace them before deploying `server.js` for shared use. The static GitHub Pages preview does not use these accounts.
 
 ## Included modules
 

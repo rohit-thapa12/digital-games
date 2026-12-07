@@ -61,7 +61,7 @@ const DEFAULT_EMPLOYEES = [
   { id: 1, name: 'Rohit', email: 'rohit@gamehub.io', role: 'Admin', status: 'Active' },
   { id: 2, name: 'Saurav', email: 'saurav@gamehub.io', role: 'Manager', status: 'Active' },
   { id: 3, name: 'Sumit', email: 'sumit@gamehub.io', role: 'Moderator', status: 'Active' },
-  { id: 4, name: 'Maya Chen', email: 'maya@gamehub.io', role: 'Moderator', status: 'Inactive' },
+  { id: 4, name: 'ashwnairai', email: 'ashwani@gamehub.io', role: 'Moderator', status: 'Active' },
 ];
 
 const DEFAULT_ORDERS = [
@@ -83,11 +83,16 @@ function loadState() {
   }));
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (raw && Array.isArray(raw.games) && raw.games.length === 50) {
+    // Accept any saved catalog size: admins can add or delete games.
+    if (raw && Array.isArray(raw.games) && Array.isArray(raw.orders)) {
       raw.games = ensureDiscounts(raw.games);
+      if (Array.isArray(raw.employees)) {
+        const employee = raw.employees.find((e) => e?.id === 4 && e.name === 'Maya Chen');
+        if (employee) employee.name = DEFAULT_EMPLOYEES.find((e) => e.id === 4).name;
+      }
       return raw;
     }
-  } catch {}
+  } catch { }
   return {
     role: 'Admin',
     games: ensureDiscounts(structuredClone(DEFAULT_GAMES)),
@@ -158,11 +163,13 @@ let sortBy = getInitialSortBy();
 let adminPlatFilter = 'All Games';
 let orderStatusTab = 'All';
 let orderMethodFilter = 'All';
-let reportTimeframe = '30D';
 let empSearch = '';
 let payMethod = 'eSewa';
 let lastOrder = null;
 let showNotifs = false;
+let onlyWishlist = false;
+let heroIndex = 0;
+saveState(); // pin first-load random discounts so they don't change on every reload
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -171,7 +178,20 @@ function saveState() {
 const cash = (n) => '$' + Number(n || 0).toFixed(2);
 const salePrice = (g) => Math.round(Number(g.price || 0) * (1 - Number(g.discount || 0) / 100) * 100) / 100;
 const esc = (x = '') => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fallbackImg = (title) => `https://placehold.co/460x215/15192b/a78bfa?text=${encodeURIComponent(title || 'Game')}`;
+const fallbackImg = (title) => `https://placehold.co/460x215/12151c/b8f13a?text=${encodeURIComponent(title || 'Game')}`;
+// Steam serves a wide hero image next to header.jpg; other URLs fall back to the cover itself.
+const heroImg = (g) => (/\/header\.jpg$/.test(g.image || '') ? g.image.replace(/header\.jpg$/, 'library_hero.jpg') : g.image);
+const coverImg = (g, cls = 'cover-img', lazy = true) =>
+  `<img class="${cls}" src="${esc(g.image)}" data-fallback="${esc(fallbackImg(g.title))}" alt="${esc(g.title)}" width="460" height="215" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
+
+// One delegated handler instead of inline onerror (inline JS broke on titles with apostrophes).
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+  const next = img.dataset.fallback;
+  delete img.dataset.fallback; // only one retry, no loops
+  img.src = next;
+}, true);
 
 function genKey(title = 'GAME') {
   const prefix = title.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase().padEnd(4, 'X');
@@ -200,7 +220,7 @@ function roleTabs() {
 
 const NAV_DEF = {
   storefront: ['fa-store', 'Storefront'],
-  reports: ['fa-chart-line', 'Dashboard / Reports'],
+  reports: ['fa-chart-line', 'Reports'],
   employees: ['fa-users-gear', 'Employees'],
   games: ['fa-gamepad', 'Games'],
   inventory: ['fa-boxes-stacked', 'Inventory'],
@@ -209,7 +229,36 @@ const NAV_DEF = {
   settings: ['fa-gear', 'Settings'],
 };
 
+// Re-renders replace the DOM; remember what had focus so keyboard users keep their place.
+function focusKey() {
+  const a = document.activeElement;
+  if (!a || a === document.body || !app.contains(a)) return null;
+  if (a.id) return { sel: `#${CSS.escape(a.id)}`, caret: a.selectionStart };
+  const attr = [...a.attributes].find((x) => x.name.startsWith('data-'));
+  return attr ? { sel: `[${attr.name}="${CSS.escape(attr.value)}"]` } : null;
+}
+function restoreFocus(k) {
+  const el = k && $(k.sel);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  if (typeof k.caret === 'number' && el.setSelectionRange) el.setSelectionRange(k.caret, k.caret);
+}
+
+function renderMain() {
+  const k = focusKey();
+  $('#view-root').innerHTML = renderView();
+  wire();
+  restoreFocus(k);
+}
+
+function setDrawer(open) {
+  $('#sidebar')?.classList.toggle('open', open);
+  $('#drawer-backdrop')?.classList.toggle('open', open);
+  $('#mobile-menu-btn')?.setAttribute('aria-expanded', String(open));
+}
+
 function render() {
+  const k = focusKey();
   const allowed = roleTabs();
   if (!allowed.includes(view) && !['cart', 'checkout', 'success'].includes(view)) {
     view = 'storefront';
@@ -217,75 +266,77 @@ function render() {
   const cCount = cartCount();
 
   app.innerHTML = `
+    <a class="skip-link" href="#view-root">Skip to content</a>
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <div class="app-shell">
-      <aside class="sidebar" id="sidebar">
-        <div class="brand" data-nav="storefront">
-          <div class="mark"><i class="fa-solid fa-gamepad"></i></div>
-          <div>
-            <div class="brand-name">GameHub</div>
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <button type="button" class="brand" data-nav="storefront" aria-label="GameHub home">
+          <span class="mark" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
+          <span>
+            <span class="brand-name">GameHub</span>
             <span class="brand-sub">Digital Key Store</span>
-          </div>
-        </div>
+          </span>
+        </button>
 
-        <div class="role-box">
-          <label for="role-switcher">Active Role</label>
-          <select id="role-switcher" class="role-select">
-            ${['Admin', 'Manager', 'Moderator', 'Customer'].map((r) => `<option value="${r}" ${state.role === r ? 'selected' : ''}>${r}</option>`).join('')}
-          </select>
-        </div>
-
-        <div class="nav-label">Navigation</div>
         <nav class="side-nav">
           ${allowed.map((k) => {
-            const [ic, label] = NAV_DEF[k];
-            return `<button class="nav-item ${view === k ? 'active' : ''}" data-nav="${k}"><i class="fa-solid ${ic}"></i><span>${label}</span></button>`;
-          }).join('')}
+    const [ic, label] = NAV_DEF[k];
+    const badge = k === 'cart' && cCount ? `<span class="nav-badge">${cCount}</span>` : '';
+    return `<button type="button" class="nav-item ${view === k ? 'active' : ''}" data-nav="${k}" ${view === k ? 'aria-current="page"' : ''}><i class="fa-solid ${ic}" aria-hidden="true"></i><span>${label}</span>${badge}</button>`;
+  }).join('')}
         </nav>
 
+        <div class="role-box">
+          <label for="role-switcher">Demo role</label>
+          <select id="role-switcher" class="input">
+            ${['Admin', 'Manager', 'Moderator', 'Customer'].map((r) => `<option value="${r}" ${state.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>
+          <p class="role-hint">Switch roles to preview customer and staff views.</p>
+        </div>
+
         <div class="side-footer">
-          <div><i class="fa-solid fa-circle-check" style="color:var(--emerald)"></i> 50 AAA Games Loaded</div>
-          <div style="margin-top:4px">${state.orders.length} Orders · ${state.games.reduce((a, g) => a + g.stock, 0)} Keys Ready</div>
+          <span>${state.games.length} games</span><span aria-hidden="true">·</span>
+          <span>${state.games.reduce((a, g) => a + g.stock, 0)} keys in stock</span>
         </div>
       </aside>
 
       <div class="main-wrap">
         <header class="topbar">
-          <div class="top-left">
-            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-            <div class="top-search">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="search" id="top-search" placeholder="Search games, genres, or launchers…" value="${esc(searchQ)}">
-            </div>
-          </div>
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+          <form class="top-search" role="search" id="search-form">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <label for="top-search" class="sr-only">Search the store</label>
+            <input type="search" id="top-search" placeholder="Search games, genres, launchers…" value="${esc(searchQ)}" autocomplete="off">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </form>
 
           <div class="top-right">
-            <button type="button" class="icon-btn" data-nav="cart" title="Shopping Cart" aria-label="Cart">
-              <i class="fa-solid fa-cart-shopping"></i>
-              <span class="badge-count" id="cart-badge" style="display:${cCount ? 'grid' : 'none'}">${cCount}</span>
+            <button type="button" class="icon-btn" data-nav="cart" aria-label="Cart, ${cCount} item${cCount === 1 ? '' : 's'}">
+              <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              <span class="badge-count" id="cart-badge" ${cCount ? '' : 'hidden'}>${cCount}</span>
             </button>
-            <button type="button" class="icon-btn" id="notif-btn" title="Notifications" aria-label="Notifications">
-              <i class="fa-solid fa-bell"></i>
-              <span class="badge-count" style="background:var(--amber);color:#0b0d17">${state.notifications.length}</span>
+            <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications" aria-expanded="${showNotifs}" aria-haspopup="true">
+              <i class="fa-solid fa-bell" aria-hidden="true"></i>
+              ${state.notifications.length ? `<span class="badge-count alt">${state.notifications.length}</span>` : ''}
             </button>
-            <button type="button" class="avatar-btn" data-nav="settings">
-              <span class="avatar">${esc(state.role[0])}</span>
-              <span>${esc(state.role)}</span>
+            <button type="button" class="avatar-btn" data-nav="settings" aria-label="Account settings (${esc(state.role)})">
+              <span class="avatar" aria-hidden="true">${esc(state.role[0])}</span>
+              <span class="avatar-name">${esc(state.role)}</span>
             </button>
 
             ${showNotifs ? `
-              <div class="notif-pop">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div class="notif-pop" role="dialog" aria-label="Notifications">
+                <div class="notif-head">
                   <b>Notifications</b>
-                  <button type="button" class="btn btn-sm" id="clear-notifs">Clear</button>
+                  ${state.notifications.length ? '<button type="button" class="btn btn-ghost btn-sm" id="clear-notifs">Clear all</button>' : ''}
                 </div>
-                ${state.notifications.length ? state.notifications.slice(0, 5).map((n) => `<div style="font-size:12.5px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)">${esc(n)}</div>`).join('') : '<div class="muted" style="font-size:12.5px">All caught up.</div>'}
+                ${state.notifications.length ? state.notifications.slice(0, 6).map((n) => `<div class="notif-item">${esc(n)}</div>`).join('') : '<div class="notif-empty"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i> You\'re all caught up.</div>'}
               </div>
             ` : ''}
           </div>
         </header>
 
-        <main class="view-container" id="view-root">
+        <main class="view-container" id="view-root" tabindex="-1">
           ${renderView()}
         </main>
       </div>
@@ -293,6 +344,7 @@ function render() {
   `;
 
   wire();
+  restoreFocus(k);
 }
 
 function renderView() {
@@ -354,11 +406,13 @@ function getPopularTags(games) {
 }
 
 function filteredGames() {
-  const key = JSON.stringify([state.games.length, searchQ, selectedGenres, selectedPlatforms, selectedTags, sortBy]);
+  // Cache on the games array identity too: edits/stock changes must invalidate it.
+  const key = JSON.stringify([state.games.map((g) => `${g.id}:${g.stock}:${g.price}:${g.title}`).join(), searchQ, selectedGenres, selectedPlatforms, selectedTags, sortBy, onlyWishlist && state.wishlist]);
   if (key === _filterCacheKey) return _filterCacheVal;
   const q = searchQ.trim().toLowerCase();
   const selectedLower = selectedTags.map((t) => t.toLowerCase());
   let list = state.games.filter((g) => {
+    if (onlyWishlist && !state.wishlist.includes(g.id)) return false;
     const mQ = !q || `${g.title} ${g.genre} ${g.platform} ${g.launcher}`.toLowerCase().includes(q);
     const mG = !selectedGenres.length || selectedGenres.includes(g.genre);
     const mP = !selectedPlatforms.length || selectedPlatforms.includes(g.platform);
@@ -387,75 +441,152 @@ function winterCountdownText() {
   return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
 
-function viewStorefront() {
-  const genres = ['Action', 'RPG', 'FPS', 'Horror', 'Fighting', 'Strategy'];
-  const platforms = ['PC', 'PlayStation', 'Xbox', 'Nintendo'];
-  const list = filteredGames();
+const GENRES = ['Action', 'RPG', 'FPS', 'Horror', 'Fighting', 'Strategy'];
+const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Nintendo'];
+const GENRE_ICONS = { Action: 'fa-bolt', RPG: 'fa-dragon', FPS: 'fa-crosshairs', Horror: 'fa-skull', Fighting: 'fa-hand-fist', Strategy: 'fa-chess-knight' };
 
+function featuredGames() {
+  return [...state.games].filter((g) => g.stock > 0).sort((a, b) => b.salesCount - a.salesCount).slice(0, 5);
+}
+
+function priceBlock(g, size = '') {
+  const finalP = salePrice(g);
   return `
-    <div class="winter-banner">
-      <div>
-        <h2 class="winter-title"><i class="fa-solid fa-snowflake"></i> Winter Sale · Up to 20% Off</h2>
-        <p class="winter-sub">Every game features a live Winter Sale discount (0%–20%) applied automatically at checkout.</p>
+    <div class="price ${size}">
+      ${g.discount > 0 ? `<span class="disc-badge">-${g.discount}%</span>` : ''}
+      <span class="price-stack">
+        ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
+        <span class="price-val">${cash(finalP)}</span>
+      </span>
+    </div>`;
+}
+
+function viewHero() {
+  const feats = featuredGames();
+  if (!feats.length) return '';
+  const g = feats[heroIndex % feats.length];
+  return `
+    <section class="hero" aria-label="Featured games">
+      <div class="hero-main">
+        <img class="hero-bg" src="${esc(heroImg(g))}" data-fallback="${esc(g.image)}" alt="" decoding="async" fetchpriority="high">
+        <div class="hero-content">
+          <span class="eyebrow">Featured · ${esc(g.genre)}</span>
+          <h1 class="hero-title">${esc(g.title)}</h1>
+          <p class="hero-desc">${esc(g.description)}</p>
+          <div class="hero-meta">
+            <span><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating}</span>
+            <span>${esc(g.platform)} · ${esc(g.launcher)}</span>
+            <span>${g.salesCount.toLocaleString()} sold</span>
+          </div>
+          <div class="hero-actions">
+            ${priceBlock(g, 'price-lg')}
+            <button type="button" class="btn btn-primary btn-lg" data-add="${g.id}"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+            <button type="button" class="btn btn-lg" data-detail="${g.id}">View details</button>
+          </div>
+        </div>
       </div>
-      <div class="winter-timer">
-        <i class="fa-regular fa-clock" style="color:#7dd3fc"></i>
-        <span>Ends in <b id="winter-countdown">${winterCountdownText()}</b></span>
+      <div class="hero-rail" role="tablist" aria-label="Choose featured game">
+        ${feats.map((f, i) => `
+          <button type="button" class="hero-thumb ${f.id === g.id ? 'active' : ''}" data-hero="${i}" role="tab" aria-selected="${f.id === g.id}">
+            ${coverImg(f, 'hero-thumb-img', false)}
+            <span class="hero-thumb-title">${esc(f.title)}</span>
+          </button>
+        `).join('')}
       </div>
+    </section>
+
+    <div class="sale-strip">
+      <span class="sale-strip-label"><i class="fa-solid fa-snowflake" aria-hidden="true"></i> <b>Winter Sale</b> — up to 20% off, applied automatically at checkout</span>
+      <span class="sale-strip-timer"><i class="fa-regular fa-clock" aria-hidden="true"></i> Ends in <b id="winter-countdown">${winterCountdownText()}</b></span>
     </div>
 
-    <div class="view-head">
-      <div>
-        <h1>Storefront</h1>
-        <p class="view-sub">Browse 50 verified AAA digital game keys with instant delivery.</p>
+    <section aria-labelledby="genres-heading" class="section">
+      <div class="section-head"><h2 id="genres-heading">Browse by genre</h2></div>
+      <div class="genre-grid">
+        ${GENRES.map((name) => `
+          <button type="button" class="genre-tile" data-genre-tile="${name}">
+            <i class="fa-solid ${GENRE_ICONS[name]}" aria-hidden="true"></i>
+            <span class="genre-name">${name}</span>
+            <span class="genre-count">${state.games.filter((x) => x.genre === name).length} games</span>
+          </button>
+        `).join('')}
       </div>
-      <div class="pills-row" role="group" aria-label="Sort games">
-        ${VALID_SORTS.map((s) => `<button type="button" class="sort-pill ${sortBy === s ? 'active' : ''}" data-sort="${s}" aria-pressed="${sortBy === s}">${s}</button>`).join('')}
+    </section>
+  `;
+}
+
+function viewStorefront() {
+  const list = filteredGames();
+  const filtering = selectedGenres.length || selectedPlatforms.length || selectedTags.length || searchQ.trim() || onlyWishlist;
+
+  return `
+    ${filtering ? '' : viewHero()}
+
+    <div class="view-head" id="catalog">
+      <div>
+        <h2 class="catalog-title">${searchQ.trim() ? `Results for “${esc(searchQ.trim())}”` : 'All games'}</h2>
+        <p class="view-sub">Verified digital keys, delivered instantly after checkout.</p>
+      </div>
+      <div class="sort-control">
+        <label for="sort-select">Sort by</label>
+        <select id="sort-select" class="input">
+          ${VALID_SORTS.map((s) => `<option value="${s}" ${sortBy === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
       </div>
     </div>
 
     <div class="store-layout">
-      <aside class="filter-panel">
-        <div class="filter-group">
-          <div class="filter-title">Category</div>
-          ${genres.map((g) => `
+      <aside class="filter-panel" aria-label="Filters">
+        <details class="filter-details" ${window.matchMedia('(min-width: 1201px)').matches ? 'open' : ''}>
+          <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters ${filtering ? '<span class="dot" aria-label="active"></span>' : ''}</summary>
+          <fieldset class="filter-group">
+            <legend class="filter-title">Genre</legend>
+            ${GENRES.map((g) => `
+              <label class="check-row">
+                <input type="checkbox" data-filter-genre="${g}" ${selectedGenres.includes(g) ? 'checked' : ''}>
+                <span>${g}</span>
+              </label>
+            `).join('')}
+          </fieldset>
+          <fieldset class="filter-group">
+            <legend class="filter-title">Platform</legend>
+            ${PLATFORMS.map((p) => `
+              <label class="check-row">
+                <input type="checkbox" data-filter-plat="${p}" ${selectedPlatforms.includes(p) ? 'checked' : ''}>
+                <span>${p}</span>
+              </label>
+            `).join('')}
+          </fieldset>
+          <fieldset class="filter-group">
+            <legend class="filter-title">Collection</legend>
             <label class="check-row">
-              <input type="checkbox" data-filter-genre="${g}" ${selectedGenres.includes(g) ? 'checked' : ''}>
-              <span>${g}</span>
+              <input type="checkbox" id="only-wishlist" ${onlyWishlist ? 'checked' : ''}>
+              <span>Wishlist only <span class="muted">(${state.wishlist.length})</span></span>
             </label>
-          `).join('')}
-        </div>
-        <div class="filter-group">
-          <div class="filter-title">Platform</div>
-          ${platforms.map((p) => `
-            <label class="check-row">
-              <input type="checkbox" data-filter-plat="${p}" ${selectedPlatforms.includes(p) ? 'checked' : ''}>
-              <span>${p}</span>
-            </label>
-          `).join('')}
-        </div>
-        ${(selectedGenres.length || selectedPlatforms.length || selectedTags.length || searchQ) ? `<button type="button" class="btn btn-sm" style="width:100%" id="reset-filters">Reset Filters</button>` : ''}
+          </fieldset>
+          ${filtering ? `<button type="button" class="btn btn-sm btn-block" id="reset-filters">Reset filters</button>` : ''}
+        </details>
       </aside>
 
-      <div>
+      <div class="catalog">
         ${(() => {
-          const allTags = getPopularTags(state.games);
-          const top10 = allTags.slice(0, 10);
-          const extraSelected = allTags.slice(10).filter((t) => selectedTags.includes(t.name));
-          const visibleTags = showAllTags ? allTags : [...top10, ...extraSelected];
-          return `
+      const allTags = getPopularTags(state.games);
+      const top10 = allTags.slice(0, 10);
+      const extraSelected = allTags.slice(10).filter((t) => selectedTags.includes(t.name));
+      const visibleTags = showAllTags ? allTags : [...top10, ...extraSelected];
+      return `
             <div class="tag-filter-bar" role="group" aria-label="Filter by popular tags">
               <button type="button" class="tag-chip ${selectedTags.length === 0 ? 'active' : ''}" data-tag="__ALL__" aria-pressed="${selectedTags.length === 0}">
                 All <span class="tag-count">· ${state.games.length}</span>
               </button>
               ${visibleTags.map((t) => {
-                const active = selectedTags.includes(t.name);
-                return `
+        const active = selectedTags.includes(t.name);
+        return `
                   <button type="button" class="tag-chip ${active ? 'active' : ''}" data-tag="${esc(t.name)}" aria-pressed="${active}">
                     ${esc(t.name)} <span class="tag-count">· ${t.count}</span>
                   </button>
                 `;
-              }).join('')}
+      }).join('')}
               ${allTags.length > 10 ? `
                 <button type="button" class="tag-more-btn" id="toggle-tags-more" aria-expanded="${showAllTags}">
                   ${showAllTags ? 'Show less' : `Show all (${allTags.length})`}
@@ -463,10 +594,10 @@ function viewStorefront() {
               ` : ''}
             </div>
           `;
-        })()}
+    })()}
 
         <div class="sort-bar">
-          <span style="font-size:13px;color:var(--muted)">Showing <b style="color:var(--text)">${list.length}</b> of ${state.games.length} games</span>
+          <span class="result-count" aria-live="polite">Showing <b>${list.length}</b> of ${state.games.length} games</span>
           <div class="view-switcher" role="group" aria-label="View layout switcher">
             <button type="button" class="view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view-mode="grid" title="Grid View" aria-label="Grid View" aria-pressed="${viewMode === 'grid'}">
               <i class="fa-solid fa-grip"></i>
@@ -489,43 +620,41 @@ function viewStorefront() {
 function renderStoreGames(list) {
   if (!list.length) {
     return `
-      <div class="panel" style="text-align:center;color:var(--muted);padding:42px">
-        <div style="font-size:15px;margin-bottom:10px">No games match the selected tags or filters.</div>
-        <button type="button" class="btn btn-primary btn-sm" id="clear-empty-filters">Clear All Filters</button>
+      <div class="empty-state">
+        <i class="fa-solid fa-ghost" aria-hidden="true"></i>
+        <h3>No games match your filters</h3>
+        <p>${onlyWishlist && !state.wishlist.length ? 'Your wishlist is empty — tap the heart on any game to save it.' : 'Try a different search term or remove a few filters.'}</p>
+        <button type="button" class="btn btn-primary" id="clear-empty-filters">Clear all filters</button>
       </div>
     `;
   }
 
+  const wishBtn = (g) => {
+    const wished = state.wishlist.includes(g.id);
+    return `<button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-pressed="${wished}" aria-label="${wished ? 'Remove' : 'Add'} ${esc(g.title)} ${wished ? 'from' : 'to'} wishlist">
+      <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart" aria-hidden="true"></i>
+    </button>`;
+  };
+  const addBtn = (g, label = 'Add') => g.stock > 0
+    ? `<button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" aria-label="Add ${esc(g.title)} to cart"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> ${label}</button>`
+    : `<button type="button" class="btn btn-sm" disabled>Sold out</button>`;
+  const titleBtn = (g, cls = 'card-title') => `<h3 class="${cls}"><button type="button" class="title-link" data-detail="${g.id}">${esc(g.title)}</button></h3>`;
+
   if (viewMode === 'compact') {
     return `
       <div class="game-compact">
-        ${list.map((g) => {
-          const finalP = salePrice(g);
-          return `
-            <div class="compact-row">
-              <div class="compact-left">
-                <span class="compact-title" title="${esc(g.title)}">${esc(g.title)}</span>
-                <div class="compact-tags">
-                  <span class="pill purple">${esc(g.genre)}</span>
-                  <span class="pill neutral">${esc(g.launcher)}</span>
-                  ${g.discount > 0 ? `<span class="pill ok">-${g.discount}%</span>` : ''}
-                </div>
-              </div>
-              <div class="compact-right">
-                <div>
-                  ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
-                  <span class="price-val">${cash(finalP)}</span>
-                </div>
-                <div style="display:flex;gap:6px">
-                  <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
-                    <i class="fa-solid fa-cart-plus"></i> Add
-                  </button>
-                </div>
-              </div>
+        ${list.map((g) => `
+          <div class="compact-row">
+            <div class="compact-left">
+              ${titleBtn(g, 'compact-title')}
+              <span class="compact-meta">${esc(g.genre)} · ${esc(g.launcher)}</span>
             </div>
-          `;
-        }).join('')}
+            <div class="compact-right">
+              ${priceBlock(g)}
+              ${addBtn(g)}
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   }
@@ -533,91 +662,62 @@ function renderStoreGames(list) {
   if (viewMode === 'list') {
     return `
       <div class="game-list">
-        ${list.map((g) => {
-          const wished = state.wishlist.includes(g.id);
-          const finalP = salePrice(g);
-          return `
-            <article class="game-card list-card">
-              <div class="cover-box">
-                <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
-                ${g.discount > 0 ? `<span class="winter-badge">❄ -${g.discount}%</span>` : ''}
-                <button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-label="Toggle wishlist">
-                  <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                </button>
+        ${list.map((g) => `
+          <article class="game-card list-card">
+            <div class="cover-box">
+              ${coverImg(g)}
+              ${wishBtn(g)}
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                ${titleBtn(g)}
+                <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating}</span>
               </div>
-              <div class="card-body">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-                  <h3 class="card-title">${esc(g.title)}</h3>
-                  <span style="color:var(--amber);font-weight:700;font-size:13px">★ ${g.rating}</span>
-                </div>
-                <p class="list-desc">${esc(g.description)}</p>
-                <div class="pills-row" style="margin:4px 0">
-                  <span class="pill purple">${esc(g.genre)}</span>
-                  <span class="pill neutral">${esc(g.platform)} · ${esc(g.launcher)}</span>
-                  <span class="pill neutral">${g.salesCount} sold</span>
-                  <span class="pill ${g.stock > 0 ? 'ok' : 'bad'}">${g.stock > 0 ? `${g.stock} keys` : 'Out'}</span>
-                </div>
-                <div class="card-actions">
-                  <div>
-                    ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
-                    <span class="price-val">${cash(finalP)}</span>
-                  </div>
-                  <div style="display:flex;gap:6px">
-                    <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
-                    <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
-                      <i class="fa-solid fa-cart-plus"></i> Add to Cart
-                    </button>
-                  </div>
+              <p class="list-desc">${esc(g.description)}</p>
+              <div class="tag-row">
+                <span class="pill">${esc(g.genre)}</span>
+                <span class="pill">${esc(g.platform)} · ${esc(g.launcher)}</span>
+                <span class="pill ${g.stock > 0 ? (g.stock < 10 ? 'warn' : 'ok') : 'bad'}">${g.stock > 0 ? `${g.stock} in stock` : 'Sold out'}</span>
+              </div>
+              <div class="card-actions">
+                ${priceBlock(g)}
+                <div class="btn-row">
+                  <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
+                  ${addBtn(g, 'Add to cart')}
                 </div>
               </div>
-            </article>
-          `;
-        }).join('')}
+            </div>
+          </article>
+        `).join('')}
       </div>
     `;
   }
 
   return `
     <div class="game-grid">
-      ${list.map((g) => {
-        const wished = state.wishlist.includes(g.id);
-        const finalP = salePrice(g);
-        return `
-          <article class="game-card">
-            <div class="cover-box">
-              <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
-              ${g.discount > 0 ? `<span class="winter-badge">❄ -${g.discount}%</span>` : ''}
-              <button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-label="Toggle wishlist">
-                <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-              </button>
-              <span class="plat-float">${esc(g.platform)} · ${esc(g.launcher)}</span>
+      ${list.map((g) => `
+        <article class="game-card">
+          <div class="cover-box">
+            ${coverImg(g)}
+            ${wishBtn(g)}
+          </div>
+          <div class="card-body">
+            ${titleBtn(g)}
+            <div class="card-meta">
+              <span>${esc(g.genre)} · ${esc(g.launcher)}</span>
+              <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating}</span>
             </div>
-            <div class="card-body">
-              <h3 class="card-title" title="${esc(g.title)}">${esc(g.title)}</h3>
-              <p class="grid-desc">${esc(g.description)}</p>
-              <div class="card-meta">
-                <span>${esc(g.genre)} · ★ ${g.rating} · ${g.salesCount} sold</span>
-                <span>${g.stock > 0 ? `<span style="color:var(--emerald)">${g.stock} keys</span>` : `<span style="color:var(--red)">Out</span>`}</span>
-              </div>
-              <div class="card-actions">
-                <div>
-                  ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
-                  <span class="price-val">${cash(finalP)}</span>
-                </div>
-                <div style="display:flex;gap:6px">
-                  <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
-                    <i class="fa-solid fa-cart-plus"></i> Add
-                  </button>
-                </div>
-              </div>
+            <div class="card-actions">
+              ${priceBlock(g)}
+              ${addBtn(g)}
             </div>
-          </article>
-        `;
-      }).join('')}
+          </div>
+        </article>
+      `).join('')}
     </div>
   `;
 }
+
 
 /* ---------------- Screen 3: Cart & Order Summary ---------------- */
 function viewCart() {
@@ -644,34 +744,41 @@ function viewCart() {
       <div class="panel">
         ${items.length ? items.map(({ game, qty }) => `
           <div class="cart-item">
-            <div style="display:flex;align-items:center;gap:14px;min-width:0">
-              <img class="cart-thumb" src="${esc(game.image)}" alt="${esc(game.title)}" onerror="this.src='${fallbackImg(game.title)}'">
-              <div style="min-width:0">
-                <b style="display:block;font-size:15px">${esc(game.title)}</b>
-                <span class="muted" style="font-size:12.5px">${esc(game.launcher)} · ${game.discount > 0 ? `<s class="price-old">${cash(game.price)}</s>` : ''}<span class="mono">${cash(salePrice(game))}</span></span>
+            <div class="cart-info">
+              ${coverImg(game, "cart-thumb", false)}
+              <div class="cart-text">
+                <button type="button" class="title-link cart-title" data-detail="${game.id}">${esc(game.title)}</button>
+                <span class="muted small">${esc(game.launcher)} key · ${game.discount > 0 ? `<s class="price-old">${cash(game.price)}</s> ` : ''}${cash(salePrice(game))} each</span>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <div class="stepper">
-                <button type="button" data-step="-1" data-id="${game.id}">−</button>
-                <span>${qty}</span>
-                <button type="button" data-step="1" data-id="${game.id}">+</button>
+            <div class="cart-controls">
+              <div class="stepper" role="group" aria-label="Quantity for ${esc(game.title)}">
+                <button type="button" data-step="-1" data-id="${game.id}" aria-label="Decrease quantity">−</button>
+                <span aria-live="polite">${qty}</span>
+                <button type="button" data-step="1" data-id="${game.id}" aria-label="Increase quantity" ${qty >= game.stock ? 'disabled' : ''}>+</button>
               </div>
-              <span class="price-val" style="min-width:70px;text-align:right">${cash(salePrice(game) * qty)}</span>
-              <button type="button" class="btn btn-danger btn-sm" data-rm="${game.id}" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
+              <span class="price-val line-total">${cash(salePrice(game) * qty)}</span>
+              <button type="button" class="icon-btn icon-btn-danger" data-rm="${game.id}" aria-label="Remove ${esc(game.title)} from cart"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
             </div>
           </div>
-        `).join('') : `<div style="text-align:center;padding:36px;color:var(--muted)">Your cart is empty. Browse the Storefront to add games.</div>`}
+        `).join('') : `
+          <div class="empty-state">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <h3>Your cart is empty</h3>
+            <p>Find your next game in the store — keys are delivered instantly.</p>
+            <button type="button" class="btn btn-primary" data-nav="storefront">Browse games</button>
+          </div>`}
       </div>
 
-      <div class="panel">
-        <h2 style="margin:0 0 14px">Order Summary</h2>
+      <div class="panel summary-panel">
+        <h2 class="panel-title">Order summary</h2>
         <div class="summary-row"><span>Subtotal</span><span class="mono">${cash(subtotal)}</span></div>
-        <div class="summary-row"><span>Winter Sale Savings</span><span class="mono" style="color:var(--emerald)">-${cash(discount)}</span></div>
-        <div class="summary-total"><span>Total</span><span class="mono" style="color:var(--emerald)">${cash(total)}</span></div>
-        <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px" data-nav="checkout" ${!items.length ? 'disabled' : ''}>
-          Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+        <div class="summary-row"><span>Winter Sale savings</span><span class="mono text-accent">−${cash(discount)}</span></div>
+        <div class="summary-total"><span>Total</span><span class="mono">${cash(total)}</span></div>
+        <button type="button" class="btn btn-primary btn-lg btn-block" data-nav="checkout" ${!items.length ? 'disabled' : ''}>
+          Continue to payment <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
+        <p class="fine-print"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Keys are delivered instantly to your order history.</p>
       </div>
     </div>
   `;
@@ -680,23 +787,23 @@ function viewCart() {
 /* ---------------- Screen 4: Payment with eSewa / Khalti / Card ---------------- */
 function qrSvg(color = '#0f172a') {
   const cells = [
-    1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,
-    1,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,1,
-    1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,1,
-    1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1,
-    1,0,1,1,1,0,1,0,0,1,1,0,1,1,1,0,1,
-    1,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,1,
-    1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,
-    0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,
-    1,0,1,1,0,1,1,1,0,1,1,0,1,0,1,1,0,
-    0,1,0,1,1,0,0,1,1,0,0,1,0,1,1,0,1,
-    1,1,1,1,1,1,1,0,1,1,0,1,1,0,1,0,1,
-    1,0,0,0,0,0,1,0,0,1,1,0,0,1,0,1,0,
-    1,0,1,1,1,0,1,0,1,0,1,1,1,0,1,1,1,
-    1,0,1,1,1,0,1,0,1,1,0,0,1,1,0,0,1,
-    1,0,1,1,1,0,1,0,0,1,1,1,0,0,1,0,0,
-    1,0,0,0,0,0,1,0,1,0,0,1,1,0,1,1,1,
-    1,1,1,1,1,1,1,0,1,1,1,0,1,0,0,1,1,
+    1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1,
+    1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1,
+    1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1,
+    1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1,
+    1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1,
+    1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+    1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0,
+    0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1,
+    1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1,
+    1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0,
+    1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1,
+    1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1,
+    1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1,
   ];
   let rects = '';
   for (let i = 0; i < cells.length; i++) {
@@ -718,17 +825,20 @@ function viewCheckout() {
   const total = Math.round(items.reduce((s, x) => s + salePrice(x.game) * x.qty, 0) * 100) / 100;
 
   return `
+    <ol class="steps" aria-label="Checkout progress">
+      <li class="done">Cart</li><li class="current" aria-current="step">Payment</li><li>Keys</li>
+    </ol>
     <div class="view-head">
       <div>
         <h1>Checkout</h1>
-        <p class="view-sub">Total payable: <b class="mono" style="color:var(--emerald)">${cash(total)}</b></p>
+        <p class="view-sub">${items.reduce((s, x) => s + x.qty, 0)} item(s) · Total payable <b class="mono">${cash(total)}</b></p>
       </div>
-      <button type="button" class="btn" data-nav="cart"><i class="fa-solid fa-arrow-left"></i> Back to Cart</button>
+      <button type="button" class="btn" data-nav="cart"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to cart</button>
     </div>
 
     <div class="split-main">
-      <div class="panel">
-        <h2 style="margin:0 0 14px">Payment Method</h2>
+      <fieldset class="panel pay-methods">
+        <legend class="panel-title">Payment method</legend>
         <label class="pay-radio">
           <div style="display:flex;align-items:center;gap:10px">
             <input type="radio" name="paymethod" value="eSewa" ${payMethod === 'eSewa' ? 'checked' : ''}>
@@ -752,32 +862,34 @@ function viewCheckout() {
           </div>
           <span class="pill neutral">Card</span>
         </label>
-      </div>
+      </fieldset>
 
       <div>
         ${payMethod === 'eSewa' ? `
           <div class="qr-card">
             <div class="qr-head esewa">eSewa — Pay with eSewa</div>
-            <div class="qr-box">${qrSvg('#0f172a')}</div>
-            <p style="margin:0 0 14px;color:#475569;font-size:13px">Scan the QR code to complete payment of <b class="mono">${cash(total)}</b></p>
-            <button type="button" class="btn btn-success" style="width:100%" id="confirm-pay">Confirm eSewa Payment</button>
+            <div class="qr-box" role="img" aria-label="Demo payment QR code">${qrSvg('#0f172a')}</div>
+            <p class="qr-text">Demo QR — no payment is taken. Confirm below to simulate a successful payment of <b class="mono">${cash(total)}</b>.</p>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="confirm-pay">Confirm eSewa Payment</button>
           </div>
         ` : payMethod === 'Khalti' ? `
           <div class="qr-card">
             <div class="qr-head khalti">Khalti — Pay with Khalti</div>
-            <div class="qr-box">${qrSvg('#2e1065')}</div>
-            <p style="margin:0 0 14px;color:#475569;font-size:13px">Scan the QR code to complete payment of <b class="mono">${cash(total)}</b></p>
-            <button type="button" class="btn btn-primary" style="width:100%" id="confirm-pay">Confirm Khalti Payment</button>
+            <div class="qr-box" role="img" aria-label="Demo payment QR code">${qrSvg('#2e1065')}</div>
+            <p class="qr-text">Demo QR — no payment is taken. Confirm below to simulate a successful payment of <b class="mono">${cash(total)}</b>.</p>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="confirm-pay">Confirm Khalti Payment</button>
           </div>
         ` : `
-          <form class="panel" id="card-pay-form">
-            <h2 style="margin:0 0 14px">Card Details</h2>
-            <div class="field"><label>Card Number</label><input required placeholder="4532 •••• •••• 8891" maxlength="19"></div>
+          <form class="panel" id="card-pay-form" novalidate>
+            <h2 class="panel-title">Card details</h2>
+            <p class="notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Demo checkout — no payment is processed. Use a test number such as 4242 4242 4242 4242; never enter a real card.</p>
+            <div class="field"><label for="cc-num">Card number</label><input id="cc-num" class="input" required inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23" pattern="[0-9 ]{12,23}"></div>
             <div class="formgrid">
-              <div class="field"><label>Expiry</label><input required placeholder="12/28" maxlength="5"></div>
-              <div class="field"><label>CVV</label><input required placeholder="421" maxlength="4" type="password"></div>
+              <div class="field"><label for="cc-exp">Expiry (MM/YY)</label><input id="cc-exp" class="input" required inputmode="numeric" autocomplete="off" placeholder="12/28" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}"></div>
+              <div class="field"><label for="cc-cvc">CVC</label><input id="cc-cvc" class="input" required inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" pattern="[0-9]{3,4}"></div>
             </div>
-            <button class="btn btn-primary" style="width:100%">Pay Now · ${cash(total)}</button>
+            <p class="form-error" id="card-error" role="alert" hidden></p>
+            <button class="btn btn-primary btn-lg btn-block">Pay ${cash(total)}</button>
           </form>
         `}
       </div>
@@ -790,11 +902,14 @@ function viewSuccess() {
   const o = lastOrder || state.orders[0];
   if (!o) return viewStorefront();
   return `
+    <ol class="steps" aria-label="Checkout progress">
+      <li class="done">Cart</li><li class="done">Payment</li><li class="current" aria-current="step">Keys</li>
+    </ol>
     <div class="split-main">
       <div class="success-banner">
-        <div class="success-check"><i class="fa-solid fa-check"></i></div>
-        <h1 style="margin:0 0 8px">Payment Successful!</h1>
-        <p style="color:#cbd5e1;margin:0 0 20px">Your order <b>#${esc(o.id)}</b> has been confirmed via <b>${esc(o.method)}</b>.</p>
+        <div class="success-check" aria-hidden="true"><i class="fa-solid fa-check"></i></div>
+        <h1>Payment successful</h1>
+        <p>Order <b>#${esc(o.id)}</b> is confirmed via <b>${esc(o.method)}</b> · ${cash(o.amount)}. Your keys are ready.</p>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
           <button type="button" class="btn btn-primary" data-nav="orders"><i class="fa-solid fa-receipt"></i> View Order Details</button>
           <button type="button" class="btn" data-nav="storefront">Back to Storefront</button>
@@ -802,7 +917,10 @@ function viewSuccess() {
       </div>
 
       <div class="panel">
-        <h2 style="margin:0 0 14px"><i class="fa-solid fa-key" style="color:var(--indigo)"></i> Your Keys</h2>
+        <div class="panel-head">
+          <h2 class="panel-title"><i class="fa-solid fa-key text-accent" aria-hidden="true"></i> Your keys</h2>
+          ${o.keys.length > 1 ? `<button type="button" class="btn btn-sm" data-copy="${esc(o.keys.map((k) => `${k.title}: ${k.code}`).join('\n'))}" data-copy-label="Copy all"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy all</button>` : ''}
+        </div>
         ${o.keys.map((k) => `
           <div class="key-item">
             <div>
@@ -810,8 +928,8 @@ function viewSuccess() {
               <span class="muted" style="font-size:12px">${esc(k.launcher)} Key</span>
               <div style="margin-top:6px"><span class="key-code">${esc(k.code)}</span></div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-copy="${esc(k.code)}">
-              <i class="fa-regular fa-copy"></i> Copy
+            <button type="button" class="btn btn-sm" data-copy="${esc(k.code)}" data-copy-label="Copy" aria-label="Copy key for ${esc(k.title)}">
+              <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
             </button>
           </div>
         `).join('')}
@@ -835,7 +953,7 @@ function viewEmployees() {
 
     <div class="panel">
       <div style="margin-bottom:16px;max-width:340px">
-        <input type="search" id="emp-search" class="role-select" placeholder="Search employees…" value="${esc(empSearch)}">
+        <input type="search" id="emp-search" class="input" placeholder="Search employees…" value="${esc(empSearch)}">
       </div>
       <div class="table-wrap">
         <table class="table">
@@ -885,7 +1003,7 @@ function viewManageGames() {
       ${list.map((g) => `
         <article class="game-card">
           <div class="cover-box">
-            <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
+            ${coverImg(g)}
             <span class="plat-float">${esc(g.platform)} · ${esc(g.launcher)}</span>
           </div>
           <div class="card-body">
@@ -958,7 +1076,7 @@ function viewOrders() {
         <h1>Orders &amp; Payments</h1>
         <p class="view-sub">Track customer purchases, payment methods, and delivered keys.</p>
       </div>
-      <select class="role-select" style="width:auto" id="order-method-filter">
+      <select class="input" style="width:auto" id="order-method-filter">
         ${['All', 'eSewa', 'Khalti', 'Card'].map((m) => `<option value="${m}" ${orderMethodFilter === m ? 'selected' : ''}>Method: ${m}</option>`).join('')}
       </select>
     </div>
@@ -989,68 +1107,57 @@ function viewOrders() {
 
 /* ---------------- Screen 10: Reports & Analytics ---------------- */
 function viewReports() {
-  const totalSales = state.orders.reduce((s, o) => s + Number(o.amount || 0), 0);
-  const totalOrders = state.orders.length;
-  const baseSeries = {
-    '7D': [420, 610, 580, 790, 720, 940, Math.round(totalSales + 650)],
-    '30D': [1800, 2400, 2150, 2900, 3200, 3600, Math.round(totalSales + 3850)],
-    '3M': [6400, 7200, 8100, 7900, 9100, 10200, Math.round(totalSales + 10800)],
-    '1Y': [18000, 22000, 25500, 24000, 29000, 33000, Math.round(totalSales + 36000)],
-  }[reportTimeframe];
-  const maxV = Math.max(...baseSeries, 100);
-  const pts = baseSeries.map((v, i) => [40 + i * 100, 180 - Math.round((v / maxV) * 140)]);
-  const linePath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
-  const areaPath = `${linePath} L${pts[pts.length - 1][0]},190 L${pts[0][0]},190 Z`;
+  const paid = state.orders.filter((o) => o.status === 'Completed');
+  const revenue = paid.reduce((s, o) => s + Number(o.amount || 0), 0);
+  const avg = paid.length ? revenue / paid.length : 0;
+  const lowStock = state.games.filter((g) => g.stock < 10).sort((a, b) => a.stock - b.stock);
+  const top = [...state.games].sort((a, b) => b.salesCount - a.salesCount).slice(0, 8);
+  const maxSales = Math.max(1, ...top.map((g) => g.salesCount));
+  const byMethod = {};
+  for (const o of state.orders) byMethod[o.method] = (byMethod[o.method] || 0) + Number(o.amount || 0);
+  const maxMethod = Math.max(1, ...Object.values(byMethod));
+  const kpi = (label, value, icon) => `
+    <div class="kpi-card">
+      <div><div class="kpi-label">${label}</div><div class="metric-val">${value}</div></div>
+      <div class="kpi-icon" aria-hidden="true"><i class="fa-solid ${icon}"></i></div>
+    </div>`;
+  const bar = (label, value, max, display) => `
+    <div class="bar-row">
+      <span class="bar-label" title="${esc(label)}">${esc(label)}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${Math.round((value / max) * 100)}%"></span></span>
+      <span class="bar-val mono">${display}</span>
+    </div>`;
 
   return `
     <div class="view-head">
       <div>
-        <h1>Reports &amp; Analytics</h1>
-        <p class="view-sub">Real-time store revenue and order throughput.</p>
-      </div>
-      <div class="pills-row">
-        ${['7D', '30D', '3M', '1Y'].map((tf) => `<button type="button" class="sort-pill ${reportTimeframe === tf ? 'active' : ''}" data-tf="${tf}">${tf}</button>`).join('')}
+        <h1>Reports</h1>
+        <p class="view-sub">Live figures from orders and inventory stored in this browser.</p>
       </div>
     </div>
 
-    <div class="kpi-2">
-      <div class="kpi-card">
-        <div>
-          <div class="muted" style="font-size:12px">Total Sales</div>
-          <div class="metric-val" style="font-size:30px">${cash(totalSales)}</div>
-          <div style="color:var(--emerald);font-size:12.5px;font-weight:600">↑ +18.4% vs previous ${reportTimeframe}</div>
-        </div>
-        <div class="kpi-icon emerald"><i class="fa-solid fa-dollar-sign"></i></div>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="muted" style="font-size:12px">Total Orders</div>
-          <div class="metric-val" style="font-size:30px">${totalOrders}</div>
-          <div style="color:var(--emerald);font-size:12.5px;font-weight:600">↑ +12.1% vs previous ${reportTimeframe}</div>
-        </div>
-        <div class="kpi-icon purple"><i class="fa-solid fa-bag-shopping"></i></div>
-      </div>
+    <div class="kpi-grid">
+      ${kpi('Revenue (completed)', cash(revenue), 'fa-dollar-sign')}
+      ${kpi('Orders', state.orders.length, 'fa-bag-shopping')}
+      ${kpi('Avg. order value', cash(avg), 'fa-receipt')}
+      ${kpi('Keys sold', state.soldKeysTotal, 'fa-key')}
     </div>
 
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h2 style="margin:0">Sales Overview (${reportTimeframe})</h2>
-        <span class="pill purple" id="chart-hover-val">Hover points to inspect</span>
+    <div class="report-grid">
+      <div class="panel">
+        <h2 class="panel-title">Best sellers (units sold)</h2>
+        ${top.map((g) => bar(g.title, g.salesCount, maxSales, g.salesCount)).join('')}
       </div>
-      <svg viewBox="0 0 680 210" style="width:100%;height:auto;display:block">
-        <defs>
-          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#6366f1" stop-opacity="0.0"/>
-          </linearGradient>
-        </defs>
-        <path d="${areaPath}" fill="url(#areaGrad)"/>
-        <path d="${linePath}" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        ${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#6366f1" stroke="#f8fafc" stroke-width="2" style="cursor:pointer" data-pt-val="${cash(baseSeries[i])}"/>`).join('')}
-      </svg>
+      <div class="panel">
+        <h2 class="panel-title">Revenue by payment method</h2>
+        ${Object.keys(byMethod).length ? Object.entries(byMethod).sort((a, b) => b[1] - a[1]).map(([m, v]) => bar(m, v, maxMethod, cash(v))).join('') : '<p class="muted">No orders yet.</p>'}
+        <h2 class="panel-title" style="margin-top:24px">Low stock (under 10 keys)</h2>
+        ${lowStock.length ? `<ul class="plain-list">${lowStock.map((g) => `<li><span>${esc(g.title)}</span><span class="pill ${g.stock ? 'warn' : 'bad'}">${g.stock} left</span></li>`).join('')}</ul>` : '<p class="muted">All titles have healthy stock.</p>'}
+      </div>
     </div>
   `;
 }
+
 
 function viewSettings() {
   return `
@@ -1071,17 +1178,34 @@ function openModal(title, html, large = false) {
   const b = document.createElement('div');
   b.className = 'modal-backdrop';
   b.innerHTML = `
-    <div class="modal ${large ? 'modal-lg' : ''}" role="dialog" aria-modal="true">
+    <div class="modal ${large ? 'modal-lg' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-head">
-        <h3>${esc(title)}</h3>
-        <button type="button" class="btn btn-sm" data-close>✕</button>
+        <h3 id="modal-title">${esc(title)}</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
-      ${html}
+      <div class="modal-body">${html}</div>
     </div>
   `;
+  const opener = document.activeElement;
+  // Callers close with box.remove(): restore focus and page scroll there.
+  b.remove = () => {
+    Element.prototype.remove.call(b);
+    document.body.classList.remove('modal-open');
+    if (opener?.isConnected) opener.focus();
+  };
   document.body.append(b);
+  document.body.classList.add('modal-open');
   $$('[data-close]', b).forEach((x) => { x.onclick = () => b.remove(); });
   b.onclick = (e) => { if (e.target === b) b.remove(); };
+  b.onkeydown = (e) => {
+    if (e.key === 'Escape') return b.remove();
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]), input, select, textarea, a[href]', b);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  };
+  ($('input, select', b) || $('[data-close]', b)).focus();
   return b;
 }
 
@@ -1089,46 +1213,66 @@ function openGameDetailModal(id) {
   const g = state.games.find((x) => x.id === Number(id));
   if (!g) return;
   const wished = state.wishlist.includes(g.id);
+  const inCart = state.cart[g.id] || 0;
+  const similar = state.games.filter((x) => x.genre === g.genre && x.id !== g.id).sort((a, b) => b.rating - a.rating).slice(0, 4);
+  const specs = g.specs || {};
   const box = openModal(g.title, `
-    <div class="detail-grid">
-      <img class="detail-cover" src="${esc(g.image)}" alt="${esc(g.title)}" onerror="this.src='${fallbackImg(g.title)}'">
-      <div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div>
-            ${g.discount > 0 ? `<s class="price-old" style="font-size:15px">${cash(g.price)}</s>` : ''}
-            <span class="price-val" style="font-size:24px">${cash(salePrice(g))}</span>
-            ${g.discount > 0 ? `<span class="pill purple" style="margin-left:8px">-${g.discount}% Winter Sale</span>` : ''}
-          </div>
-          <span style="color:var(--amber);font-weight:700">★ ${g.rating}</span>
-        </div>
-        <div class="pills-row" style="margin-bottom:12px">
-          <span class="pill purple">${esc(g.platform)}</span>
-          <span class="pill neutral">${esc(g.launcher)}</span>
-          <span class="pill ok">${esc(g.genre)}</span>
-        </div>
-        <p style="margin:0 0 12px;color:#cbd5e1;font-size:13.5px">${esc(g.description)}</p>
-        <div class="sys-box">
-          <div style="font-weight:700;margin-bottom:6px;color:var(--text)">System Requirements</div>
-          <div class="muted"><b>OS:</b> ${esc(g.specs.os)}</div>
-          <div class="muted"><b>Processor:</b> ${esc(g.specs.processor)}</div>
-          <div class="muted"><b>Memory:</b> ${esc(g.specs.memory)}</div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:14px">
-          <button type="button" class="btn btn-primary" style="flex:1" id="modal-add-cart" ${g.stock < 1 ? 'disabled' : ''}>
-            <i class="fa-solid fa-cart-plus"></i> Add to Cart
-          </button>
-          <button type="button" class="btn" id="modal-wish-btn">
-            <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart" style="color:${wished ? '#f43f5e' : 'inherit'}"></i>
-            ${wished ? 'Wishlisted' : 'Add to Wishlist'}
-          </button>
-        </div>
-      </div>
+    <div class="detail-hero">
+      <img class="detail-hero-img" src="${esc(heroImg(g))}" data-fallback="${esc(g.image)}" alt="" decoding="async">
     </div>
+    <div class="detail-grid">
+      <div>
+        <div class="tag-row">
+          <span class="pill">${esc(g.genre)}</span>
+          <span class="pill">${esc(g.platform)}</span>
+          <span class="pill">${esc(g.launcher)} key</span>
+          <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating} / 5</span>
+        </div>
+        <p class="detail-desc">${esc(g.description)}</p>
+        <h4 class="detail-sub">System requirements</h4>
+        <dl class="spec-list">
+          <div><dt>OS</dt><dd>${esc(specs.os || '—')}</dd></div>
+          <div><dt>Processor</dt><dd>${esc(specs.processor || '—')}</dd></div>
+          <div><dt>Memory</dt><dd>${esc(specs.memory || '—')}</dd></div>
+        </dl>
+      </div>
+      <aside class="buy-box">
+        ${priceBlock(g, 'price-lg')}
+        ${g.discount > 0 ? `<p class="save-note">You save ${cash(g.price - salePrice(g))} in the Winter Sale</p>` : ''}
+        <p class="stock-note ${g.stock < 10 ? 'low' : ''}">${g.stock > 0 ? `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${g.stock} keys in stock · instant delivery` : 'Sold out'}</p>
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="modal-buy-now" ${g.stock < 1 ? 'disabled' : ''}>Buy now</button>
+        <button type="button" class="btn btn-block" id="modal-add-cart" ${g.stock < 1 ? 'disabled' : ''}>
+          <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Add to cart${inCart ? ` (${inCart} in cart)` : ''}
+        </button>
+        <button type="button" class="btn btn-ghost btn-block" id="modal-wish-btn" aria-pressed="${wished}">
+          <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart" aria-hidden="true"></i> ${wished ? 'On your wishlist' : 'Add to wishlist'}
+        </button>
+        <p class="fine-print">${g.salesCount.toLocaleString()} sold · Redeem on ${esc(g.launcher)}</p>
+      </aside>
+    </div>
+    ${similar.length ? `
+      <h4 class="detail-sub">More ${esc(g.genre)} games</h4>
+      <div class="similar-grid">
+        ${similar.map((s) => `
+          <button type="button" class="similar-card" data-similar="${s.id}">
+            ${coverImg(s)}
+            <span class="similar-title">${esc(s.title)}</span>
+            <span class="price-val small">${cash(salePrice(s))}</span>
+          </button>`).join('')}
+      </div>` : ''}
   `, true);
 
   $('#modal-add-cart', box).onclick = () => { addToCart(g.id); box.remove(); };
+  $('#modal-buy-now', box).onclick = () => {
+    if (!state.cart[g.id]) addToCart(g.id);
+    box.remove();
+    view = 'checkout';
+    render();
+  };
   $('#modal-wish-btn', box).onclick = () => { toggleWish(g.id); box.remove(); openGameDetailModal(g.id); };
+  $$('[data-similar]', box).forEach((b) => { b.onclick = () => { box.remove(); openGameDetailModal(b.dataset.similar); }; });
 }
+
 
 function addToCart(id) {
   const g = state.games.find((x) => x.id === Number(id));
@@ -1140,7 +1284,7 @@ function addToCart(id) {
   toast(`${g.title} added to cart`);
   const badge = $('#cart-badge');
   if (badge) {
-    badge.style.display = 'grid';
+    badge.hidden = false;
     badge.textContent = String(cartCount());
     badge.classList.remove('bump');
     void badge.offsetWidth;
@@ -1161,9 +1305,15 @@ function completeCheckout(method) {
     .map(([id, qty]) => ({ game: state.games.find((g) => g.id === Number(id)), qty: Number(qty) }))
     .filter((x) => x.game && x.qty > 0);
   if (!entries.length) return;
+  const short = entries.find((x) => x.qty > x.game.stock);
+  if (short) {
+    toast(`Only ${short.game.stock} key(s) left for ${short.game.title}. Please update your cart.`, true);
+    view = 'cart';
+    return render();
+  }
 
   const total = Math.round(entries.reduce((s, x) => s + salePrice(x.game) * x.qty, 0) * 100) / 100;
-  const orderId = 'ORD-' + Math.floor(4822 + Math.random() * 5000);
+  const orderId = 'ORD-' + (Math.max(4821, ...state.orders.map((o) => Number(String(o.id).split('-')[1]) || 0)) + 1);
   const keys = [];
   let keyTotalCount = 0;
 
@@ -1208,11 +1358,12 @@ function completeCheckout(method) {
 function wire() {
   $$('[data-nav]').forEach((b) => {
     b.onclick = () => {
+      const changed = view !== b.dataset.nav;
       view = b.dataset.nav;
       showNotifs = false;
-      $('#sidebar')?.classList.remove('open');
-      $('#drawer-backdrop')?.classList.remove('open');
+      setDrawer(false);
       render();
+      if (changed) window.scrollTo(0, 0);
     };
   });
 
@@ -1223,31 +1374,31 @@ function wire() {
     render();
   };
 
-  $('#mobile-menu-btn').onclick = () => {
-    $('#sidebar')?.classList.toggle('open');
-    $('#drawer-backdrop')?.classList.toggle('open');
-  };
-  $('#drawer-backdrop').onclick = () => {
-    $('#sidebar')?.classList.remove('open');
-    $('#drawer-backdrop')?.classList.remove('open');
-  };
+  $('#mobile-menu-btn').onclick = () => setDrawer(!$('#sidebar').classList.contains('open'));
+  $('#drawer-backdrop').onclick = () => setDrawer(false);
 
   const ts = $('#top-search');
   if (ts) {
     ts.oninput = (e) => {
       searchQ = e.target.value;
-      if (view !== 'storefront') view = 'storefront';
-      render();
-      const inp = $('#top-search');
-      if (inp) { inp.focus(); inp.setSelectionRange(searchQ.length, searchQ.length); }
+      if (view !== 'storefront') { view = 'storefront'; return render(); }
+      renderMain(); // keep the search box itself untouched while typing
     };
   }
+  $('#search-form').onsubmit = (e) => { e.preventDefault(); $('#catalog')?.scrollIntoView({ behavior: 'smooth' }); };
 
   $('#notif-btn').onclick = () => { showNotifs = !showNotifs; render(); };
   $('#clear-notifs')?.addEventListener('click', () => { state.notifications = []; saveState(); render(); });
 
   // Screen 1 Storefront
-  $$('[data-sort]').forEach((b) => { b.onclick = () => { setSortBy(b.dataset.sort); render(); }; });
+  const sortSel = $('#sort-select');
+  if (sortSel) sortSel.onchange = () => { setSortBy(sortSel.value); renderMain(); };
+  $$('[data-hero]').forEach((b) => { b.onclick = () => { heroIndex = Number(b.dataset.hero); renderMain(); }; });
+  $$('[data-genre-tile]').forEach((b) => {
+    b.onclick = () => { selectedGenres = [b.dataset.genreTile]; renderMain(); $('#catalog')?.scrollIntoView({ behavior: 'smooth' }); };
+  });
+  const ow = $('#only-wishlist');
+  if (ow) ow.onchange = () => { onlyWishlist = ow.checked; renderMain(); };
   $$('[data-filter-genre]').forEach((cb) => {
     cb.onchange = () => {
       const g = cb.dataset.filterGenre;
@@ -1262,7 +1413,7 @@ function wire() {
       render();
     };
   });
-  const clearAllFilters = () => { selectedGenres = []; selectedPlatforms = []; selectedTags = []; searchQ = ''; render(); };
+  const clearAllFilters = () => { selectedGenres = []; selectedPlatforms = []; selectedTags = []; searchQ = ''; onlyWishlist = false; render(); };
   $('#reset-filters')?.addEventListener('click', clearAllFilters);
   $('#clear-empty-filters')?.addEventListener('click', clearAllFilters);
   $$('[data-view-mode]').forEach((b) => {
@@ -1299,26 +1450,44 @@ function wire() {
   $$('[data-rm]').forEach((b) => {
     b.onclick = () => { delete state.cart[Number(b.dataset.rm)]; saveState(); render(); };
   });
-  $('#clear-cart')?.addEventListener('click', () => { state.cart = {}; saveState(); render(); });
+  $('#clear-cart')?.addEventListener('click', () => {
+    if (!confirm('Remove all items from your cart?')) return;
+    state.cart = {};
+    saveState();
+    render();
+  });
 
   // Screen 4 Checkout
   $$('input[name="paymethod"]').forEach((r) => {
     r.onchange = () => { payMethod = r.value; render(); };
   });
   $('#confirm-pay')?.addEventListener('click', () => completeCheckout(payMethod));
-  $('#card-pay-form')?.addEventListener('submit', (e) => { e.preventDefault(); completeCheckout('Card'); });
+  $('#card-pay-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = $('#card-error');
+    $$('input', e.target).forEach((i) => i.removeAttribute('aria-invalid'));
+    const bad = $$('input', e.target).find((i) => !i.checkValidity());
+    if (bad) {
+      err.textContent = `Please enter a valid ${bad.labels[0].textContent.toLowerCase()}.`;
+      err.hidden = false;
+      bad.setAttribute('aria-invalid', 'true');
+      return bad.focus();
+    }
+    completeCheckout('Card');
+  });
 
   // Screen 5 Copy Keys
   $$('[data-copy]').forEach((b) => {
     b.onclick = async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); } catch {}
-      b.classList.add('btn-success');
-      b.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-      toast(`Copied ${b.dataset.copy}`);
-      setTimeout(() => {
-        b.classList.remove('btn-success');
-        b.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
-      }, 2000);
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+      } catch {
+        return toast('Copy failed — select the key and copy it manually.', true);
+      }
+      const label = b.dataset.copyLabel || 'Copy';
+      b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copied';
+      toast('Copied to clipboard');
+      setTimeout(() => { b.innerHTML = `<i class="fa-regular fa-copy" aria-hidden="true"></i> ${label}`; }, 2000);
     };
   });
 
@@ -1361,7 +1530,9 @@ function wire() {
   });
   $$('[data-del-emp]').forEach((b) => {
     b.onclick = () => {
-      state.employees = state.employees.filter((x) => x.id !== Number(b.dataset.delEmp));
+      const emp = state.employees.find((x) => x.id === Number(b.dataset.delEmp));
+      if (!emp || !confirm(`Remove ${emp.name} from employees?`)) return;
+      state.employees = state.employees.filter((x) => x.id !== emp.id);
       saveState();
       toast('Employee removed');
       render();
@@ -1376,7 +1547,10 @@ function wire() {
   });
   $$('[data-del-game]').forEach((b) => {
     b.onclick = () => {
-      state.games = state.games.filter((x) => x.id !== Number(b.dataset.delGame));
+      const game = state.games.find((x) => x.id === Number(b.dataset.delGame));
+      if (!game || !confirm(`Delete ${game.title} from the catalog? This cannot be undone.`)) return;
+      state.games = state.games.filter((x) => x.id !== game.id);
+      delete state.cart[game.id];
       saveState();
       toast('Game deleted');
       render();
@@ -1428,16 +1602,12 @@ function wire() {
     };
   });
 
-  // Screen 10 Reports
-  $$('[data-tf]').forEach((b) => { b.onclick = () => { reportTimeframe = b.dataset.tf; render(); }; });
-  $$('[data-pt-val]').forEach((c) => {
-    c.onmouseenter = () => { const el = $('#chart-hover-val'); if (el) el.textContent = `Sales: ${c.dataset.ptVal}`; };
-  });
-
   // Settings
   $('#reset-demo-btn')?.addEventListener('click', () => {
+    if (!confirm('Reset all demo data? Orders, catalog edits, cart and wishlist in this browser will be lost.')) return;
     localStorage.removeItem(STORAGE_KEY);
     state = loadState();
+    saveState();
     toast('Demo data reset');
     render();
   });
@@ -1483,49 +1653,22 @@ function openEditGameModal(g = null) {
   };
 }
 
-function initWinterSnow() {
-  const canvas = $('#winter-snow-canvas');
-  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ctx = canvas.getContext('2d');
-  let w = canvas.width = window.innerWidth;
-  let h = canvas.height = window.innerHeight;
-  window.addEventListener('resize', () => {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-  });
-
-  const flakes = Array.from({ length: 55 }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: 1.2 + Math.random() * 2.4,
-    vy: 0.45 + Math.random() * 1.15,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.25 + Math.random() * 0.5,
-  }));
-
-  function tick() {
-    ctx.clearRect(0, 0, w, h);
-    for (const f of flakes) {
-      f.phase += 0.015;
-      f.y += f.vy;
-      f.x += Math.sin(f.phase) * 0.45;
-      if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
-      if (f.x > w + 8) f.x = -8;
-      if (f.x < -8) f.x = w + 8;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
-      ctx.fill();
-    }
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
-
 setInterval(() => {
-  const el = $('#winter-countdown');
+  const el = document.getElementById('winter-countdown');
   if (el) el.textContent = winterCountdownText();
 }, 1000);
 
+// Global shortcuts: "/" focuses search, Escape closes the mobile drawer and notifications.
+document.addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if (e.key === '/' && !typing && !document.querySelector('.modal-backdrop')) {
+    e.preventDefault();
+    document.getElementById('top-search')?.focus();
+  } else if (e.key === 'Escape') {
+    if (document.getElementById('sidebar')?.classList.contains('open')) setDrawer(false);
+    if (showNotifs) { showNotifs = false; render(); }
+  }
+});
+
 render();
-initWinterSnow();
+
