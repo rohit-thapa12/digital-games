@@ -106,9 +106,14 @@ function loadState() {
 
 let state = loadState();
 let view = 'storefront';
+let viewMode = ['grid', 'list', 'compact'].includes(localStorage.getItem('gamehub_view_mode'))
+  ? localStorage.getItem('gamehub_view_mode')
+  : 'grid';
 let searchQ = '';
 let selectedGenres = [];
 let selectedPlatforms = [];
+let selectedTags = [];
+let showAllTags = false;
 let sortBy = 'Popular';
 let adminPlatFilter = 'All Games';
 let orderStatusTab = 'All';
@@ -265,13 +270,35 @@ function renderView() {
 }
 
 /* ---------------- Screen 1: Storefront ---------------- */
+function getGameTags(g) {
+  const tags = [g.genre, g.platform, g.launcher];
+  if (g.discount > 0) tags.push('Winter Sale');
+  if (g.discount >= 15) tags.push('Hot Deal');
+  if (g.rating >= 4.9) tags.push('Top Rated');
+  return [...new Set(tags.filter(Boolean))];
+}
+
+function getPopularTags(games) {
+  const counts = {};
+  for (const g of games) {
+    for (const tag of getGameTags(g)) {
+      counts[tag] = (counts[tag] || 0) + 1;
+    }
+  }
+  return Object.entries(counts)
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
 function filteredGames() {
   const q = searchQ.trim().toLowerCase();
   let list = state.games.filter((g) => {
     const mQ = !q || `${g.title} ${g.genre} ${g.platform} ${g.launcher}`.toLowerCase().includes(q);
     const mG = !selectedGenres.length || selectedGenres.includes(g.genre);
     const mP = !selectedPlatforms.length || selectedPlatforms.includes(g.platform);
-    return mQ && mG && mP;
+    const gTags = getGameTags(g);
+    const mT = !selectedTags.length || selectedTags.every((t) => gTags.includes(t));
+    return mQ && mG && mP && mT;
   });
   if (sortBy === 'Popular') list = [...list].sort((a, b) => b.salesCount - a.salesCount);
   else if (sortBy === 'Biggest Discounts') list = [...list].sort((a, b) => (b.discount || 0) - (a.discount || 0));
@@ -338,51 +365,180 @@ function viewStorefront() {
             </label>
           `).join('')}
         </div>
-        ${(selectedGenres.length || selectedPlatforms.length || searchQ) ? `<button type="button" class="btn btn-sm" style="width:100%" id="reset-filters">Reset Filters</button>` : ''}
+        ${(selectedGenres.length || selectedPlatforms.length || selectedTags.length || searchQ) ? `<button type="button" class="btn btn-sm" style="width:100%" id="reset-filters">Reset Filters</button>` : ''}
       </aside>
 
       <div>
+        ${(() => {
+          const allTags = getPopularTags(state.games);
+          const visibleTags = showAllTags ? allTags : allTags.slice(0, 10);
+          return `
+            <div class="tag-filter-bar" aria-label="Filter by popular tags">
+              <button type="button" class="tag-chip ${selectedTags.length === 0 ? 'active' : ''}" data-tag="__ALL__">
+                All <span class="tag-count">(${state.games.length})</span>
+              </button>
+              ${visibleTags.map((t) => `
+                <button type="button" class="tag-chip ${selectedTags.includes(t.name) ? 'active' : ''}" data-tag="${esc(t.name)}">
+                  ${esc(t.name)} <span class="tag-count">(${t.count})</span>
+                </button>
+              `).join('')}
+              ${allTags.length > 10 ? `
+                <button type="button" class="tag-more-btn" id="toggle-tags-more">
+                  ${showAllTags ? 'Show less' : `Show more (+${allTags.length - 10})`}
+                </button>
+              ` : ''}
+            </div>
+          `;
+        })()}
+
         <div class="sort-bar">
           <span style="font-size:13px;color:var(--muted)">Showing <b style="color:var(--text)">${list.length}</b> of ${state.games.length} games</span>
+          <div class="view-switcher" role="group" aria-label="View layout switcher">
+            <button type="button" class="view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view-mode="grid" title="Grid View" aria-label="Grid View">
+              <i class="fa-solid fa-grip"></i>
+            </button>
+            <button type="button" class="view-btn ${viewMode === 'list' ? 'active' : ''}" data-view-mode="list" title="List View" aria-label="List View">
+              <i class="fa-solid fa-list"></i>
+            </button>
+            <button type="button" class="view-btn ${viewMode === 'compact' ? 'active' : ''}" data-view-mode="compact" title="Compact View" aria-label="Compact View">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+          </div>
         </div>
-        <div class="game-grid">
-          ${list.length ? list.map((g) => {
-            const wished = state.wishlist.includes(g.id);
-            const finalP = salePrice(g);
-            return `
-              <article class="game-card">
-                <div class="cover-box">
-                  <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
-                  ${g.discount > 0 ? `<span class="winter-badge">❄ -${g.discount}%</span>` : ''}
-                  <button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-label="Toggle wishlist">
-                    <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                  </button>
-                  <span class="plat-float">${esc(g.platform)} · ${esc(g.launcher)}</span>
-                </div>
-                <div class="card-body">
-                  <h3 class="card-title" title="${esc(g.title)}">${esc(g.title)}</h3>
-                  <div class="card-meta">
-                    <span>${esc(g.genre)} · ★ ${g.rating}</span>
-                    <span>${g.stock > 0 ? `<span style="color:var(--emerald)">${g.stock} keys</span>` : `<span style="color:var(--red)">Out</span>`}</span>
-                  </div>
-                  <div class="card-actions">
-                    <div>
-                      ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
-                      <span class="price-val">${cash(finalP)}</span>
-                    </div>
-                    <div style="display:flex;gap:6px">
-                      <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
-                      <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
-                        <i class="fa-solid fa-cart-plus"></i> Add
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('') : `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">No games match your filters.</div>`}
-        </div>
+
+        ${renderStoreGames(list)}
       </div>
+    </div>
+  `;
+}
+
+function renderStoreGames(list) {
+  if (!list.length) {
+    return `
+      <div class="panel" style="text-align:center;color:var(--muted);padding:42px">
+        <div style="font-size:15px;margin-bottom:10px">No games match the selected tags or filters.</div>
+        <button type="button" class="btn btn-primary btn-sm" id="clear-empty-filters">Clear All Filters</button>
+      </div>
+    `;
+  }
+
+  if (viewMode === 'compact') {
+    return `
+      <div class="game-compact">
+        ${list.map((g) => {
+          const finalP = salePrice(g);
+          return `
+            <div class="compact-row">
+              <div class="compact-left">
+                <span class="compact-title" title="${esc(g.title)}">${esc(g.title)}</span>
+                <div class="compact-tags">
+                  <span class="pill purple">${esc(g.genre)}</span>
+                  <span class="pill neutral">${esc(g.launcher)}</span>
+                  ${g.discount > 0 ? `<span class="pill ok">-${g.discount}%</span>` : ''}
+                </div>
+              </div>
+              <div class="compact-right">
+                <div>
+                  ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
+                  <span class="price-val">${cash(finalP)}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
+                    <i class="fa-solid fa-cart-plus"></i> Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  if (viewMode === 'list') {
+    return `
+      <div class="game-list">
+        ${list.map((g) => {
+          const wished = state.wishlist.includes(g.id);
+          const finalP = salePrice(g);
+          return `
+            <article class="game-card list-card">
+              <div class="cover-box">
+                <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
+                ${g.discount > 0 ? `<span class="winter-badge">❄ -${g.discount}%</span>` : ''}
+                <button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-label="Toggle wishlist">
+                  <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                </button>
+              </div>
+              <div class="card-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                  <h3 class="card-title">${esc(g.title)}</h3>
+                  <span style="color:var(--amber);font-weight:700;font-size:13px">★ ${g.rating}</span>
+                </div>
+                <p class="list-desc">${esc(g.description)}</p>
+                <div class="pills-row" style="margin:4px 0">
+                  <span class="pill purple">${esc(g.genre)}</span>
+                  <span class="pill neutral">${esc(g.platform)} · ${esc(g.launcher)}</span>
+                  <span class="pill ${g.stock > 0 ? 'ok' : 'bad'}">${g.stock > 0 ? `${g.stock} keys` : 'Out'}</span>
+                </div>
+                <div class="card-actions">
+                  <div>
+                    ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
+                    <span class="price-val">${cash(finalP)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
+                      <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="game-grid">
+      ${list.map((g) => {
+        const wished = state.wishlist.includes(g.id);
+        const finalP = salePrice(g);
+        return `
+          <article class="game-card">
+            <div class="cover-box">
+              <img class="cover-img" src="${esc(g.image)}" alt="${esc(g.title)}" loading="lazy" onerror="this.src='${fallbackImg(g.title)}'">
+              ${g.discount > 0 ? `<span class="winter-badge">❄ -${g.discount}%</span>` : ''}
+              <button type="button" class="wish-btn ${wished ? 'wished' : ''}" data-wish="${g.id}" aria-label="Toggle wishlist">
+                <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+              </button>
+              <span class="plat-float">${esc(g.platform)} · ${esc(g.launcher)}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title" title="${esc(g.title)}">${esc(g.title)}</h3>
+              <div class="card-meta">
+                <span>${esc(g.genre)} · ★ ${g.rating}</span>
+                <span>${g.stock > 0 ? `<span style="color:var(--emerald)">${g.stock} keys</span>` : `<span style="color:var(--red)">Out</span>`}</span>
+              </div>
+              <div class="card-actions">
+                <div>
+                  ${g.discount > 0 ? `<s class="price-old">${cash(g.price)}</s>` : ''}
+                  <span class="price-val">${cash(finalP)}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn btn-sm" data-detail="${g.id}">Details</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-add="${g.id}" ${g.stock < 1 ? 'disabled' : ''}>
+                    <i class="fa-solid fa-cart-plus"></i> Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}
     </div>
   `;
 }
@@ -1030,7 +1186,25 @@ function wire() {
       render();
     };
   });
-  $('#reset-filters')?.addEventListener('click', () => { selectedGenres = []; selectedPlatforms = []; searchQ = ''; render(); });
+  const clearAllFilters = () => { selectedGenres = []; selectedPlatforms = []; selectedTags = []; searchQ = ''; render(); };
+  $('#reset-filters')?.addEventListener('click', clearAllFilters);
+  $('#clear-empty-filters')?.addEventListener('click', clearAllFilters);
+  $$('[data-view-mode]').forEach((b) => {
+    b.onclick = () => {
+      viewMode = b.dataset.viewMode;
+      localStorage.setItem('gamehub_view_mode', viewMode);
+      render();
+    };
+  });
+  $$('[data-tag]').forEach((b) => {
+    b.onclick = () => {
+      const t = b.dataset.tag;
+      if (t === '__ALL__') selectedTags = [];
+      else selectedTags = selectedTags.includes(t) ? selectedTags.filter((x) => x !== t) : [...selectedTags, t];
+      render();
+    };
+  });
+  $('#toggle-tags-more')?.addEventListener('click', () => { showAllTags = !showAllTags; render(); });
   $$('[data-wish]').forEach((b) => { b.onclick = () => toggleWish(b.dataset.wish); });
   $$('[data-detail]').forEach((b) => { b.onclick = () => openGameDetailModal(b.dataset.detail); });
   $$('[data-add]').forEach((b) => { b.onclick = () => addToCart(b.dataset.add); });
