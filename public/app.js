@@ -104,17 +104,57 @@ function loadState() {
   };
 }
 
+const VALID_VIEWS = ['grid', 'list', 'compact'];
+function getInitialViewMode() {
+  if (typeof window === 'undefined') return 'grid';
+  const param = new URLSearchParams(window.location.search).get('view');
+  if (VALID_VIEWS.includes(param)) {
+    localStorage.setItem('gamehub_view_mode', param);
+    return param;
+  }
+  const saved = localStorage.getItem('gamehub_view_mode');
+  return VALID_VIEWS.includes(saved) ? saved : 'grid';
+}
+
+function setViewMode(nextMode) {
+  if (!VALID_VIEWS.includes(nextMode)) return;
+  viewMode = nextMode;
+  localStorage.setItem('gamehub_view_mode', nextMode);
+  const url = new URL(window.location.href);
+  url.searchParams.set('view', nextMode);
+  history.replaceState(null, '', url.toString());
+}
+
+const VALID_SORTS = ['Most Popular', 'Least Popular', 'Biggest Discounts', 'Newest', 'Price: Low to High'];
+function getInitialSortBy() {
+  if (typeof window === 'undefined') return 'Most Popular';
+  const param = new URLSearchParams(window.location.search).get('sort');
+  if (VALID_SORTS.includes(param)) {
+    localStorage.setItem('gamehub_sort_by', param);
+    return param;
+  }
+  const saved = localStorage.getItem('gamehub_sort_by');
+  return VALID_SORTS.includes(saved) ? saved : 'Most Popular';
+}
+
+function setSortBy(nextSort) {
+  if (!VALID_SORTS.includes(nextSort)) return;
+  sortBy = nextSort;
+  localStorage.setItem('gamehub_sort_by', nextSort);
+  const url = new URL(window.location.href);
+  url.searchParams.set('sort', nextSort);
+  history.replaceState(null, '', url.toString());
+}
+
 let state = loadState();
 let view = 'storefront';
-let viewMode = ['grid', 'list', 'compact'].includes(localStorage.getItem('gamehub_view_mode'))
-  ? localStorage.getItem('gamehub_view_mode')
-  : 'grid';
+let viewMode = getInitialViewMode();
 let searchQ = '';
 let selectedGenres = [];
 let selectedPlatforms = [];
 let selectedTags = [];
 let showAllTags = false;
-let sortBy = 'Popular';
+let sortBy = getInitialSortBy();
 let adminPlatFilter = 'All Games';
 let orderStatusTab = 'All';
 let orderMethodFilter = 'All';
@@ -270,40 +310,69 @@ function renderView() {
 }
 
 /* ---------------- Screen 1: Storefront ---------------- */
+let _tagCacheKey = '';
+let _tagCacheVal = [];
+let _filterCacheKey = '';
+let _filterCacheVal = [];
+
+function normalizeTag(raw) {
+  return String(raw || '').trim().replace(/\s+/g, ' ');
+}
+
 function getGameTags(g) {
-  const tags = [g.genre, g.platform, g.launcher];
-  if (g.discount > 0) tags.push('Winter Sale');
-  if (g.discount >= 15) tags.push('Hot Deal');
-  if (g.rating >= 4.9) tags.push('Top Rated');
-  return [...new Set(tags.filter(Boolean))];
+  const raw = [g.genre, g.platform, g.launcher];
+  if (g.discount > 0) raw.push('Winter Sale');
+  if (g.discount >= 15) raw.push('Hot Deal');
+  if (g.rating >= 4.9) raw.push('Top Rated');
+  const seen = new Map();
+  for (const t of raw) {
+    const clean = normalizeTag(t);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) seen.set(key, clean);
+  }
+  return [...seen.values()];
 }
 
 function getPopularTags(games) {
-  const counts = {};
+  const key = games.map((g) => `${g.id}:${g.genre}:${g.platform}:${g.launcher}:${g.discount}:${g.rating}`).join('|');
+  if (key === _tagCacheKey) return _tagCacheVal;
+  const counts = new Map();
+  const labels = new Map();
   for (const g of games) {
     for (const tag of getGameTags(g)) {
-      counts[tag] = (counts[tag] || 0) + 1;
+      const k = tag.toLowerCase();
+      counts.set(k, (counts.get(k) || 0) + 1);
+      if (!labels.has(k)) labels.set(k, tag);
     }
   }
-  return Object.entries(counts)
-    .map(([name, count]) => ({ name, count }))
+  _tagCacheVal = [...counts.entries()]
+    .map(([k, count]) => ({ name: labels.get(k), count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  _tagCacheKey = key;
+  return _tagCacheVal;
 }
 
 function filteredGames() {
+  const key = JSON.stringify([state.games.length, searchQ, selectedGenres, selectedPlatforms, selectedTags, sortBy]);
+  if (key === _filterCacheKey) return _filterCacheVal;
   const q = searchQ.trim().toLowerCase();
+  const selectedLower = selectedTags.map((t) => t.toLowerCase());
   let list = state.games.filter((g) => {
     const mQ = !q || `${g.title} ${g.genre} ${g.platform} ${g.launcher}`.toLowerCase().includes(q);
     const mG = !selectedGenres.length || selectedGenres.includes(g.genre);
     const mP = !selectedPlatforms.length || selectedPlatforms.includes(g.platform);
-    const gTags = getGameTags(g);
-    const mT = !selectedTags.length || selectedTags.every((t) => gTags.includes(t));
+    const gTagsLower = getGameTags(g).map((t) => t.toLowerCase());
+    const mT = !selectedLower.length || selectedLower.every((t) => gTagsLower.includes(t));
     return mQ && mG && mP && mT;
   });
-  if (sortBy === 'Popular') list = [...list].sort((a, b) => b.salesCount - a.salesCount);
+  if (sortBy === 'Most Popular') list = [...list].sort((a, b) => b.salesCount - a.salesCount || a.title.localeCompare(b.title));
+  else if (sortBy === 'Least Popular') list = [...list].sort((a, b) => a.salesCount - b.salesCount || a.title.localeCompare(b.title));
   else if (sortBy === 'Biggest Discounts') list = [...list].sort((a, b) => (b.discount || 0) - (a.discount || 0));
   else if (sortBy === 'Newest') list = [...list].sort((a, b) => b.id - a.id);
   else if (sortBy === 'Price: Low to High') list = [...list].sort((a, b) => salePrice(a) - salePrice(b));
+  _filterCacheKey = key;
+  _filterCacheVal = list;
   return list;
 }
 
@@ -340,8 +409,8 @@ function viewStorefront() {
         <h1>Storefront</h1>
         <p class="view-sub">Browse 50 verified AAA digital game keys with instant delivery.</p>
       </div>
-      <div class="pills-row">
-        ${['Popular', 'Biggest Discounts', 'Newest', 'Price: Low to High'].map((s) => `<button type="button" class="sort-pill ${sortBy === s ? 'active' : ''}" data-sort="${s}">${s}</button>`).join('')}
+      <div class="pills-row" role="group" aria-label="Sort games">
+        ${VALID_SORTS.map((s) => `<button type="button" class="sort-pill ${sortBy === s ? 'active' : ''}" data-sort="${s}" aria-pressed="${sortBy === s}">${s}</button>`).join('')}
       </div>
     </div>
 
@@ -371,20 +440,25 @@ function viewStorefront() {
       <div>
         ${(() => {
           const allTags = getPopularTags(state.games);
-          const visibleTags = showAllTags ? allTags : allTags.slice(0, 10);
+          const top10 = allTags.slice(0, 10);
+          const extraSelected = allTags.slice(10).filter((t) => selectedTags.includes(t.name));
+          const visibleTags = showAllTags ? allTags : [...top10, ...extraSelected];
           return `
-            <div class="tag-filter-bar" aria-label="Filter by popular tags">
-              <button type="button" class="tag-chip ${selectedTags.length === 0 ? 'active' : ''}" data-tag="__ALL__">
-                All <span class="tag-count">(${state.games.length})</span>
+            <div class="tag-filter-bar" role="group" aria-label="Filter by popular tags">
+              <button type="button" class="tag-chip ${selectedTags.length === 0 ? 'active' : ''}" data-tag="__ALL__" aria-pressed="${selectedTags.length === 0}">
+                All <span class="tag-count">· ${state.games.length}</span>
               </button>
-              ${visibleTags.map((t) => `
-                <button type="button" class="tag-chip ${selectedTags.includes(t.name) ? 'active' : ''}" data-tag="${esc(t.name)}">
-                  ${esc(t.name)} <span class="tag-count">(${t.count})</span>
-                </button>
-              `).join('')}
+              ${visibleTags.map((t) => {
+                const active = selectedTags.includes(t.name);
+                return `
+                  <button type="button" class="tag-chip ${active ? 'active' : ''}" data-tag="${esc(t.name)}" aria-pressed="${active}">
+                    ${esc(t.name)} <span class="tag-count">· ${t.count}</span>
+                  </button>
+                `;
+              }).join('')}
               ${allTags.length > 10 ? `
-                <button type="button" class="tag-more-btn" id="toggle-tags-more">
-                  ${showAllTags ? 'Show less' : `Show more (+${allTags.length - 10})`}
+                <button type="button" class="tag-more-btn" id="toggle-tags-more" aria-expanded="${showAllTags}">
+                  ${showAllTags ? 'Show less' : `Show all (${allTags.length})`}
                 </button>
               ` : ''}
             </div>
@@ -394,13 +468,13 @@ function viewStorefront() {
         <div class="sort-bar">
           <span style="font-size:13px;color:var(--muted)">Showing <b style="color:var(--text)">${list.length}</b> of ${state.games.length} games</span>
           <div class="view-switcher" role="group" aria-label="View layout switcher">
-            <button type="button" class="view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view-mode="grid" title="Grid View" aria-label="Grid View">
+            <button type="button" class="view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view-mode="grid" title="Grid View" aria-label="Grid View" aria-pressed="${viewMode === 'grid'}">
               <i class="fa-solid fa-grip"></i>
             </button>
-            <button type="button" class="view-btn ${viewMode === 'list' ? 'active' : ''}" data-view-mode="list" title="List View" aria-label="List View">
+            <button type="button" class="view-btn ${viewMode === 'list' ? 'active' : ''}" data-view-mode="list" title="List View" aria-label="List View" aria-pressed="${viewMode === 'list'}">
               <i class="fa-solid fa-list"></i>
             </button>
-            <button type="button" class="view-btn ${viewMode === 'compact' ? 'active' : ''}" data-view-mode="compact" title="Compact View" aria-label="Compact View">
+            <button type="button" class="view-btn ${viewMode === 'compact' ? 'active' : ''}" data-view-mode="compact" title="Compact View" aria-label="Compact View" aria-pressed="${viewMode === 'compact'}">
               <i class="fa-solid fa-bars"></i>
             </button>
           </div>
@@ -480,6 +554,7 @@ function renderStoreGames(list) {
                 <div class="pills-row" style="margin:4px 0">
                   <span class="pill purple">${esc(g.genre)}</span>
                   <span class="pill neutral">${esc(g.platform)} · ${esc(g.launcher)}</span>
+                  <span class="pill neutral">${g.salesCount} sold</span>
                   <span class="pill ${g.stock > 0 ? 'ok' : 'bad'}">${g.stock > 0 ? `${g.stock} keys` : 'Out'}</span>
                 </div>
                 <div class="card-actions">
@@ -519,8 +594,9 @@ function renderStoreGames(list) {
             </div>
             <div class="card-body">
               <h3 class="card-title" title="${esc(g.title)}">${esc(g.title)}</h3>
+              <p class="grid-desc">${esc(g.description)}</p>
               <div class="card-meta">
-                <span>${esc(g.genre)} · ★ ${g.rating}</span>
+                <span>${esc(g.genre)} · ★ ${g.rating} · ${g.salesCount} sold</span>
                 <span>${g.stock > 0 ? `<span style="color:var(--emerald)">${g.stock} keys</span>` : `<span style="color:var(--red)">Out</span>`}</span>
               </div>
               <div class="card-actions">
@@ -1171,7 +1247,7 @@ function wire() {
   $('#clear-notifs')?.addEventListener('click', () => { state.notifications = []; saveState(); render(); });
 
   // Screen 1 Storefront
-  $$('[data-sort]').forEach((b) => { b.onclick = () => { sortBy = b.dataset.sort; render(); }; });
+  $$('[data-sort]').forEach((b) => { b.onclick = () => { setSortBy(b.dataset.sort); render(); }; });
   $$('[data-filter-genre]').forEach((cb) => {
     cb.onchange = () => {
       const g = cb.dataset.filterGenre;
@@ -1191,8 +1267,7 @@ function wire() {
   $('#clear-empty-filters')?.addEventListener('click', clearAllFilters);
   $$('[data-view-mode]').forEach((b) => {
     b.onclick = () => {
-      viewMode = b.dataset.viewMode;
-      localStorage.setItem('gamehub_view_mode', viewMode);
+      setViewMode(b.dataset.viewMode);
       render();
     };
   });
