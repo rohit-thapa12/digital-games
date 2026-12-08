@@ -9,48 +9,48 @@ const DEFAULT_GAMES = [
   { id: 2, title: "Grand Theft Auto V", price: 29.99, genre: "Action", platform: "PC", launcher: "Rockstar", rating: 4.8, stock: 35, salesCount: 210, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg", description: "Explore Los Santos and Blaine County in the complete GTAV story and Online." },
   { id: 3, title: "Cyberpunk 2077", price: 59.99, genre: "RPG", platform: "PC", launcher: "GOG", rating: 4.7, stock: 19, salesCount: 165, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg", description: "Open-world action-adventure RPG set in the megalopolis of Night City." },
   { id: 4, title: "Elden Ring", price: 59.99, genre: "RPG", platform: "PC", launcher: "Steam", rating: 4.9, stock: 28, salesCount: 198, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg", description: "Dark fantasy action-RPG set in the Lands Between with vast exploration." },
-  { id: 5, title: "The Witcher 3: Wild Hunt", price: 39.99, genre: "RPG", platform: "Nintendo", launcher: "GOG", rating: 4.9, stock: 22, salesCount: 176, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg", description: "Become Geralt of Rivia, a monster slayer for hire across a war-torn continent." },
+  { id: 5, title: "The Witcher 3: Wild Hunt", price: 39.99, genre: "RPG", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.9, stock: 22, salesCount: 176, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg", description: "Become Geralt of Rivia, a monster slayer for hire across a war-torn continent." },
   { id: 6, title: "Baldur's Gate 3", price: 59.99, genre: "RPG", platform: "PC", launcher: "Steam", rating: 5.0, stock: 31, salesCount: 188, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg", description: "Party-based Dungeons & Dragons RPG where choices shape a sweeping tale." },
-  { id: 7, title: "God of War (2018)", price: 49.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.9, stock: 16, salesCount: 134, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg", description: "Kratos and Atreus embark on a brutal Norse journey across Midgar." },
-  { id: 8, title: "God of War Ragnarök", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.9, stock: 18, salesCount: 129, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2322010/header.jpg", description: "Journey across the Nine Realms as Fimbulwinter draws to a close." },
-  { id: 9, title: "Marvel's Spider-Man Remastered", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 15, salesCount: 112, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/header.jpg", description: "Swing through Marvel's New York as an experienced Peter Parker." },
-  { id: 10, title: "Marvel's Spider-Man 2", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 14, salesCount: 105, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2651280/header.jpg", description: "Peter Parker and Miles Morales face Venom across an expanded New York." },
-  { id: 11, title: "Hogwarts Legacy", price: 59.99, genre: "RPG", platform: "Nintendo", launcher: "Steam", rating: 4.7, stock: 21, salesCount: 149, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/990080/header.jpg", description: "Immersive open-world action RPG set in the 1800s wizarding world." },
+  { id: 7, title: "God of War (2018)", price: 49.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.9, stock: 16, salesCount: 134, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg", description: "Kratos and Atreus embark on a brutal Norse journey across Midgar." },
+  { id: 8, title: "God of War Ragnarök", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.9, stock: 18, salesCount: 129, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2322010/header.jpg", description: "Journey across the Nine Realms as Fimbulwinter draws to a close." },
+  { id: 9, title: "Marvel's Spider-Man Remastered", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 15, salesCount: 112, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/header.jpg", description: "Swing through Marvel's New York as an experienced Peter Parker." },
+  { id: 10, title: "Marvel's Spider-Man 2", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 14, salesCount: 105, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2651280/header.jpg", description: "Peter Parker and Miles Morales face Venom across an expanded New York." },
+  { id: 11, title: "Hogwarts Legacy", price: 59.99, genre: "RPG", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.7, stock: 21, salesCount: 149, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/990080/header.jpg", description: "Immersive open-world action RPG set in the 1800s wizarding world." },
   { id: 12, title: "Black Myth: Wukong", price: 59.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.9, stock: 26, salesCount: 171, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/header.jpg", description: "Action RPG rooted in Chinese mythology as the Destined One." },
-  { id: 13, title: "Horizon Zero Dawn", price: 49.99, genre: "RPG", platform: "PlayStation", launcher: "Steam", rating: 4.7, stock: 17, salesCount: 94, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1151640/header.jpg", description: "Aloy's legendary quest in a future Earth ruled by Machines." },
-  { id: 14, title: "Horizon Forbidden West", price: 59.99, genre: "RPG", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 15, salesCount: 89, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2420110/header.jpg", description: "Explore distant lands and battle awe-inspiring machines as Aloy." },
-  { id: 15, title: "The Last of Us Part I", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 13, salesCount: 98, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/header.jpg", description: "Emotional storytelling of Joel and Ellie in a ravaged civilization." },
-  { id: 16, title: "The Last of Us Part II Remastered", price: 49.99, genre: "Action", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 12, salesCount: 84, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2531310/header.jpg", description: "Ellie and Joel settle in Jackson five years after their journey." },
+  { id: 13, title: "Horizon Zero Dawn", price: 49.99, genre: "RPG", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.7, stock: 17, salesCount: 94, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1151640/header.jpg", description: "Aloy's legendary quest in a future Earth ruled by Machines." },
+  { id: 14, title: "Horizon Forbidden West", price: 59.99, genre: "RPG", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 15, salesCount: 89, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2420110/header.jpg", description: "Explore distant lands and battle awe-inspiring machines as Aloy." },
+  { id: 15, title: "The Last of Us Part I", price: 59.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 13, salesCount: 98, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/header.jpg", description: "Emotional storytelling of Joel and Ellie in a ravaged civilization." },
+  { id: 16, title: "The Last of Us Part II Remastered", price: 49.99, genre: "Action", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 12, salesCount: 84, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2531310/header.jpg", description: "Ellie and Joel settle in Jackson five years after their journey." },
   { id: 17, title: "Resident Evil 4 (2023)", price: 39.99, genre: "Horror", platform: "PC", launcher: "Steam", rating: 4.9, stock: 20, salesCount: 137, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/header.jpg", description: "Reimagined survival horror following Leon S. Kennedy's rescue mission." },
   { id: 18, title: "Resident Evil 2 (2019)", price: 39.99, genre: "Horror", platform: "PC", launcher: "Steam", rating: 4.9, stock: 18, salesCount: 118, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/883710/header.jpg", description: "Deadly virus engulfs Raccoon City in classic survival horror." },
   { id: 19, title: "Resident Evil Village", price: 39.99, genre: "Horror", platform: "PC", launcher: "Steam", rating: 4.7, stock: 16, salesCount: 109, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1196590/header.jpg", description: "Survival horror set in a snow-covered European village." },
   { id: 20, title: "Resident Evil Requiem", price: 69.99, genre: "Horror", platform: "PC", launcher: "Steam", rating: 4.8, stock: 14, salesCount: 72, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/3764200/header.jpg", description: "A chilling new chapter of survival horror in the Resident Evil universe." },
   { id: 21, title: "Sekiro: Shadows Die Twice", price: 59.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.9, stock: 19, salesCount: 141, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/814380/header.jpg", description: "Carve your own path to vengeance in 1500s Sengoku Japan." },
   { id: 22, title: "Dark Souls III", price: 59.99, genre: "RPG", platform: "PC", launcher: "Steam", rating: 4.8, stock: 17, salesCount: 122, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg", description: "Journey into a universe filled with colossal enemies and dark ruins." },
-  { id: 23, title: "Star Wars Jedi: Fallen Order", price: 39.99, genre: "Action", platform: "Xbox", launcher: "EA App", rating: 4.6, stock: 22, salesCount: 95, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1172380/header.jpg", description: "Galaxy-spanning Jedi adventure following Padawan Cal Kestis." },
-  { id: 24, title: "Star Wars Battlefront II", price: 39.99, genre: "FPS", platform: "Xbox", launcher: "EA App", rating: 4.5, stock: 25, salesCount: 88, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1237950/header.jpg", description: "Master blaster, lightsaber, and Force across iconic Star Wars battles." },
+  { id: 23, title: "Star Wars Jedi: Fallen Order", price: 39.99, genre: "Action", platform: "Xbox", launcher: "Xbox Store", rating: 4.6, stock: 22, salesCount: 95, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1172380/header.jpg", description: "Galaxy-spanning Jedi adventure following Padawan Cal Kestis." },
+  { id: 24, title: "Star Wars Battlefront II", price: 39.99, genre: "FPS", platform: "Xbox", launcher: "Xbox Store", rating: 4.5, stock: 25, salesCount: 88, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1237950/header.jpg", description: "Master blaster, lightsaber, and Force across iconic Star Wars battles." },
   { id: 25, title: "Assassin's Creed Odyssey", price: 59.99, genre: "RPG", platform: "PC", launcher: "Ubisoft Connect", rating: 4.6, stock: 18, salesCount: 103, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/812140/header.jpg", description: "Forge your legend in Ancient Greece as a Spartan mercenary." },
-  { id: 26, title: "Assassin's Creed Valhalla", price: 59.99, genre: "RPG", platform: "Xbox", launcher: "Ubisoft Connect", rating: 4.5, stock: 19, salesCount: 97, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2208920/header.jpg", description: "Become Eivor, a Viking warrior raiding across England's Dark Ages." },
+  { id: 26, title: "Assassin's Creed Valhalla", price: 59.99, genre: "RPG", platform: "Xbox", launcher: "Xbox Store", rating: 4.5, stock: 19, salesCount: 97, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2208920/header.jpg", description: "Become Eivor, a Viking warrior raiding across England's Dark Ages." },
   { id: 27, title: "Far Cry 5", price: 59.99, genre: "FPS", platform: "PC", launcher: "Ubisoft Connect", rating: 4.5, stock: 21, salesCount: 86, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/552520/header.jpg", description: "Stand against a fanatical doomsday cult in Hope County, Montana." },
-  { id: 28, title: "Watch Dogs: Legion", price: 59.99, genre: "Action", platform: "Xbox", launcher: "Ubisoft Connect", rating: 4.2, stock: 15, salesCount: 64, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2239550/header.jpg", description: "Recruit anyone in near-future London to build a cyber resistance." },
+  { id: 28, title: "Watch Dogs: Legion", price: 59.99, genre: "Action", platform: "Xbox", launcher: "Xbox Store", rating: 4.2, stock: 15, salesCount: 64, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2239550/header.jpg", description: "Recruit anyone in near-future London to build a cyber resistance." },
   { id: 29, title: "Ghost Recon: Wildlands", price: 49.99, genre: "Strategy", platform: "PC", launcher: "Ubisoft Connect", rating: 4.6, stock: 17, salesCount: 79, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/460930/header.jpg", description: "Tactical 4-player co-op military shooter across vast open terrain." },
-  { id: 30, title: "Doom Eternal", price: 39.99, genre: "FPS", platform: "Nintendo", launcher: "Steam", rating: 4.9, stock: 27, salesCount: 152, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/782330/header.jpg", description: "Become the Slayer and conquer demons across dimensions at blistering speed." },
-  { id: 31, title: "Halo Infinite", price: 59.99, genre: "FPS", platform: "Xbox", launcher: "Steam", rating: 4.4, stock: 16, salesCount: 83, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/header.jpg", description: "Explore Zeta Halo and confront the Banished as Master Chief." },
-  { id: 32, title: "Halo: The Master Chief Collection", price: 39.99, genre: "FPS", platform: "Xbox", launcher: "Steam", rating: 4.8, stock: 24, salesCount: 131, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/976730/header.jpg", description: "Six classic Halo titles rebuilt for PC in one integrated collection." },
+  { id: 30, title: "Doom Eternal", price: 39.99, genre: "FPS", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.9, stock: 27, salesCount: 152, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/782330/header.jpg", description: "Become the Slayer and conquer demons across dimensions at blistering speed." },
+  { id: 31, title: "Halo Infinite", price: 59.99, genre: "FPS", platform: "Xbox", launcher: "Xbox Store", rating: 4.4, stock: 16, salesCount: 83, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/header.jpg", description: "Explore Zeta Halo and confront the Banished as Master Chief." },
+  { id: 32, title: "Halo: The Master Chief Collection", price: 39.99, genre: "FPS", platform: "Xbox", launcher: "Xbox Store", rating: 4.8, stock: 24, salesCount: 131, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/976730/header.jpg", description: "Six classic Halo titles rebuilt for PC in one integrated collection." },
   { id: 33, title: "Call of Duty: Modern Warfare", price: 59.99, genre: "FPS", platform: "PC", launcher: "Steam", rating: 4.6, stock: 19, salesCount: 144, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2000950/header.jpg", description: "Visceral tactical campaign and intense competitive multiplayer." },
   { id: 34, title: "Call of Duty: Black Ops Cold War", price: 59.99, genre: "FPS", platform: "PC", launcher: "Steam", rating: 4.5, stock: 18, salesCount: 116, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1985810/header.jpg", description: "1980s Cold War covert operations, multiplayer, and Zombies." },
   { id: 35, title: "Battlefield 1", price: 39.99, genre: "FPS", platform: "PC", launcher: "EA App", rating: 4.8, stock: 23, salesCount: 121, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1238840/header.jpg", description: "Experience the dawn of all-out war across dynamic Great War battlefields." },
   { id: 36, title: "Battlefield V", price: 49.99, genre: "FPS", platform: "PC", launcher: "EA App", rating: 4.3, stock: 17, salesCount: 77, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1238810/header.jpg", description: "World War 2 combined arms warfare with destructible environments." },
   { id: 37, title: "Battlefield 6", price: 69.99, genre: "FPS", platform: "PC", launcher: "EA App", rating: 4.6, stock: 15, salesCount: 92, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2807960/header.jpg", description: "Next-gen large-scale squad-based tactical warfare." },
   { id: 38, title: "Monster Hunter: World", price: 29.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.8, stock: 29, salesCount: 163, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/582010/header.jpg", description: "Battle gigantic monsters in living ecosystems with 14 weapon classes." },
-  { id: 39, title: "Final Fantasy VII Remake", price: 69.99, genre: "RPG", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 16, salesCount: 108, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1462040/header.jpg", description: "Cloud Strife descends on Midgar in this modern reimagining." },
+  { id: 39, title: "Final Fantasy VII Remake", price: 69.99, genre: "RPG", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 16, salesCount: 108, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1462040/header.jpg", description: "Cloud Strife descends on Midgar in this modern reimagining." },
   { id: 40, title: "Final Fantasy XV", price: 34.99, genre: "RPG", platform: "PC", launcher: "Steam", rating: 4.5, stock: 21, salesCount: 87, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/637650/header.jpg", description: "Road-trip RPG with Crown Prince Noctis and his loyal companions." },
-  { id: 41, title: "NieR: Automata", price: 39.99, genre: "Action", platform: "Nintendo", launcher: "Steam", rating: 4.9, stock: 20, salesCount: 136, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/524220/header.jpg", description: "Action-RPG following YoRHa androids 2B and 9S in a machine war." },
-  { id: 42, title: "Persona 5 Royal", price: 59.99, genre: "Strategy", platform: "Nintendo", launcher: "Steam", rating: 4.9, stock: 22, salesCount: 147, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1687950/header.jpg", description: "Join the Phantom Thieves of Hearts in Tokyo's stylish turn-based RPG." },
-  { id: 43, title: "Persona 3 Reload", price: 69.99, genre: "Strategy", platform: "Xbox", launcher: "Steam", rating: 4.9, stock: 18, salesCount: 114, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg", description: "Awaken the power of Persona and explore the Dark Hour." },
+  { id: 41, title: "NieR: Automata", price: 39.99, genre: "Action", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.9, stock: 20, salesCount: 136, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/524220/header.jpg", description: "Action-RPG following YoRHa androids 2B and 9S in a machine war." },
+  { id: 42, title: "Persona 5 Royal", price: 59.99, genre: "Strategy", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.9, stock: 22, salesCount: 147, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1687950/header.jpg", description: "Join the Phantom Thieves of Hearts in Tokyo's stylish turn-based RPG." },
+  { id: 43, title: "Persona 3 Reload", price: 69.99, genre: "Strategy", platform: "Xbox", launcher: "Xbox Store", rating: 4.9, stock: 18, salesCount: 114, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/2161700/header.jpg", description: "Awaken the power of Persona and explore the Dark Hour." },
   { id: 44, title: "Street Fighter 6", price: 59.99, genre: "Fighting", platform: "PC", launcher: "Steam", rating: 4.8, stock: 20, salesCount: 126, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1364780/header.jpg", description: "Next evolution of fighting with World Tour and Battle Hub." },
-  { id: 45, title: "Tekken 8", price: 69.99, genre: "Fighting", platform: "PlayStation", launcher: "Steam", rating: 4.8, stock: 17, salesCount: 119, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1778820/header.jpg", description: "Fist Meets Fate with aggressive Heat System combat." },
-  { id: 46, title: "Mortal Kombat 1", price: 49.99, genre: "Fighting", platform: "Nintendo", launcher: "Steam", rating: 4.4, stock: 19, salesCount: 91, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1971870/header.jpg", description: "Reborn Mortal Kombat Universe with Kameo Fighters." },
+  { id: 45, title: "Tekken 8", price: 69.99, genre: "Fighting", platform: "PlayStation", launcher: "PlayStation Store", rating: 4.8, stock: 17, salesCount: 119, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1778820/header.jpg", description: "Fist Meets Fate with aggressive Heat System combat." },
+  { id: 46, title: "Mortal Kombat 1", price: 49.99, genre: "Fighting", platform: "Nintendo", launcher: "Nintendo eShop", rating: 4.4, stock: 19, salesCount: 91, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1971870/header.jpg", description: "Reborn Mortal Kombat Universe with Kameo Fighters." },
   { id: 47, title: "Dying Light 2 Stay Human", price: 59.99, genre: "Horror", platform: "PC", launcher: "Steam", rating: 4.5, stock: 16, salesCount: 85, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/534380/header.jpg", description: "Parkour and brutal melee survival in a zombie-overrun city." },
   { id: 48, title: "Metro Exodus", price: 29.99, genre: "FPS", platform: "PC", launcher: "Steam", rating: 4.8, stock: 24, salesCount: 128, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg", description: "Continent-spanning survival journey across post-apocalyptic Russia." },
   { id: 49, title: "Control", price: 39.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.7, stock: 22, salesCount: 104, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/870780/header.jpg", description: "Wield supernatural abilities as the Director of the Federal Bureau of Control." },
@@ -108,14 +108,34 @@ const DEFAULT_GAMES = [
 ];
 const CATALOG_MAX = Math.max(...DEFAULT_GAMES.map((g) => g.id));
 
+// Pages an admin can open up to other staff. Admins always have all of them, plus employees and settings.
+const PERMISSIONS = { reports: 'View reports', games: 'Manage games and categories', inventory: 'Manage suppliers and keys', orders: 'Manage orders and payments' };
+const ROLE_PERMS = { Admin: Object.keys(PERMISSIONS), Manager: ['reports', 'games', 'inventory', 'orders'], Moderator: ['games', 'orders'] };
+const OWNER_ID = 1; // logs in with DEMO_ADMIN and can't be changed or removed
+
+// Demo passwords; keep in step with the README.
 const DEFAULT_EMPLOYEES = [
-  { id: 1, name: 'Rohit', email: 'rohit@gamehub.io', role: 'Admin', status: 'Active' },
-  { id: 2, name: 'Saurav', email: 'saurav@gamehub.io', role: 'Manager', status: 'Active' },
-  { id: 3, name: 'Sumit', email: 'sumit@gamehub.io', role: 'Moderator', status: 'Active' },
-  { id: 4, name: 'ashwnairai', email: 'ashwani@gamehub.io', role: 'Moderator', status: 'Active' },
+  { id: OWNER_ID, name: 'Rohit', email: 'rohit@gamehub.io', role: 'Admin', status: 'Active' },
+  { id: 2, name: 'Saurav', email: 'saurav@gamehub.io', role: 'Manager', status: 'Active', password: 'test123!' },
+  { id: 3, name: 'Sumit', email: 'sumit@gamehub.io', role: 'Moderator', status: 'Active', password: 'test123!' },
+  { id: 4, name: 'Ashwani', email: 'ashwani@gamehub.io', role: 'Moderator', status: 'Active', password: 'test123!' },
 ];
 
-const SAMPLE_PAYMENT = { paymentRef: 'DW-5A3E91C7', paidAt: '2026-12-06 15:14' };
+const DEFAULT_CATEGORIES = [
+  { id: 1, name: 'Action', description: 'Fast combat and adventure' },
+  { id: 2, name: 'RPG', description: 'Story-driven role-playing games' },
+  { id: 3, name: 'FPS', description: 'First-person shooters' },
+  { id: 4, name: 'Horror', description: 'Survival and psychological horror' },
+  { id: 5, name: 'Fighting', description: 'One-on-one fighting games' },
+  { id: 6, name: 'Strategy', description: 'Planning, building and tactics' },
+];
+const DEFAULT_PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Nintendo'].map((name, i) => ({ id: i + 1, name }));
+
+const DEFAULT_SUPPLIERS = [
+  { id: 1, name: 'Direct Publisher Hub', email: 'keys@publisherhub.example', phone: '' },
+  { id: 2, name: 'Nordic Keys', email: 'supply@nordickeys.example', phone: '' },
+];
+const SAMPLE_PAYMENT = { paymentRef: 'DW-5A3E91C7', paidAt: '2026-12-06 15:14', reserved: true };
 const DEFAULT_ORDERS = [
   { id: 'ORD-4821', date: '2026-12-06 18:40', customer: 'Ashwani', method: 'eSewa', status: 'Completed', amount: 107.98, items: [{ gameId: 4, title: 'Elden Ring', launcher: 'Steam', price: 59.99, qty: 1 }, { gameId: 3, title: 'Cyberpunk 2077', launcher: 'GOG', price: 59.99, qty: 1 }], keys: [{ title: 'Elden Ring', launcher: 'Steam', code: 'ELDR-88A1-4F2C' }, { title: 'Cyberpunk 2077', launcher: 'GOG', code: 'CP77-9B31-7D1E' }] },
   { id: 'ORD-4820', date: '2026-12-06 15:12', customer: 'Ashwani', method: 'Khalti', status: 'Processing', amount: 53.99, items: [{ gameId: 6, title: "Baldur's Gate 3", launcher: 'Steam', price: 59.99, qty: 1 }], keys: [], ...SAMPLE_PAYMENT },
@@ -124,7 +144,6 @@ const DEFAULT_ORDERS = [
 
 const DEFAULT_INVENTORY_LOGS = [
   { id: 1, type: 'restock', delta: '+500', label: 'Batch Restock · Direct Publisher Hub', time: 'Today, 2:15 PM' },
-  { id: 2, type: 'sale', delta: '-200', label: 'Holiday Flash Bundle Allocation', time: 'Yesterday, 6:40 PM' },
   { id: 3, type: 'restock', delta: '+150', label: 'Nordic Keys · RPG & Strategy Pack', time: 'Dec 4, 11:20 AM' },
 ];
 
@@ -141,7 +160,68 @@ function withReqs(g) {
 // shortcut: this check runs in the browser, so anyone can read or bypass it; real access control needs server.js.
 const DEMO_ADMIN = { username: 'rohit', password: 'admin123!' };
 const ADMIN_SESSION = 'gamehub_admin'; // sessionStorage: survives a reload, ends with the tab
-const sessionRole = () => (sessionStorage.getItem(ADMIN_SESSION) ? 'Admin' : 'Customer');
+// The employee logged in on this tab, or null for a customer. Deactivated or removed staff lose access at once.
+function sessionUser(employees) {
+  const id = sessionStorage.getItem(ADMIN_SESSION);
+  if (!id) return null;
+  if (id === 'owner') return DEFAULT_EMPLOYEES[0];
+  return employees.find((e) => String(e.id) === id && e.id !== OWNER_ID && e.status === 'Active') || null;
+}
+function sessionRole(employees) {
+  const user = sessionUser(employees);
+  return !user ? 'Customer' : user.role === 'Admin' ? 'Admin' : 'Staff';
+}
+// Generated, so nobody types a password they use elsewhere.
+const newPassword = () => 'gh-' + Math.random().toString(36).slice(2, 10).padEnd(8, 'x');
+
+// Every key is its own record: which game, which supplier and, once paid for, which order.
+function makeKeys(s, game, qty, supplierId, orderId) {
+  const used = new Set(s.keys.map((k) => k.code));
+  for (let i = 0; i < qty; i++) {
+    let code;
+    do code = genKey(game.title); while (used.has(code));
+    used.add(code);
+    s.keys.push({ code, gameId: game.id, supplierId, ...(orderId && { orderId }) });
+  }
+}
+
+// Adds what older saves lack, without touching the user's own orders, games or employees.
+function upgradeState(s) {
+  s.employees ??= structuredClone(DEFAULT_EMPLOYEES);
+  for (const e of s.employees) {
+    if (e.id === 4 && ['Maya Chen', 'ashwnairai'].includes(e.name)) e.name = 'Ashwani';
+    e.permissions ??= [...(ROLE_PERMS[e.role] || [])];
+    if (e.id === OWNER_ID) Object.assign(e, { role: 'Admin', status: 'Active' });
+    else e.password ??= DEFAULT_EMPLOYEES.find((d) => d.id === e.id && d.email === e.email)?.password || newPassword();
+  }
+  s.categories ??= structuredClone(DEFAULT_CATEGORIES);
+  s.platforms ??= structuredClone(DEFAULT_PLATFORMS);
+  s.notifications = (s.notifications || []).map((n) => (typeof n === 'string' ? { to: n.startsWith('Order #') ? 'orders' : 'customer', text: n } : n));
+
+  if (!s.keys) {
+    s.suppliers = structuredClone(DEFAULT_SUPPLIERS);
+    s.keys = [];
+    const supplierOf = (gameId) => DEFAULT_SUPPLIERS[gameId % DEFAULT_SUPPLIERS.length].id;
+    for (const o of s.orders) {
+      if (o.id === 'ORD-4820' && o.paymentRef === SAMPLE_PAYMENT.paymentRef) o.reserved = true;
+      for (const i of o.items) {
+        if (o.status === 'Completed') {
+          for (const k of o.keys.filter((x) => x.title === i.title && !s.keys.some((y) => y.code === x.code))) s.keys.push({ code: k.code, gameId: i.gameId, supplierId: supplierOf(i.gameId), orderId: o.id });
+        } else if (o.reserved) makeKeys(s, { id: i.gameId, title: i.title }, i.qty, supplierOf(i.gameId), o.id);
+      }
+    }
+    for (const g of s.games) {
+      makeKeys(s, g, g.stock, supplierOf(g.id));
+      // Console games used to name a PC launcher.
+      const original = DEFAULT_GAMES.find((d) => d.id === g.id && d.platform === g.platform && d.platform !== 'PC');
+      if (original) g.launcher = original.launcher;
+    }
+    s.inventoryLogs = (s.inventoryLogs || []).filter((l) => l.label !== 'Holiday Flash Bundle Allocation'); // no such sale
+    delete s.soldKeysTotal; // now counted from the keys
+  }
+  s.role = sessionRole(s.employees); // a saved role never grants staff access
+  return s;
+}
 
 function loadState() {
   const ensureDiscounts = (games) => games.map((g) => withReqs({
@@ -159,32 +239,25 @@ function loadState() {
       raw.games.push(...structuredClone(DEFAULT_GAMES.filter((g) => g.id > seen && !owned.has(steamId(g)))));
       raw.catalogMax = Math.max(seen, CATALOG_MAX);
       raw.games = ensureDiscounts(raw.games);
-      if (Array.isArray(raw.employees)) {
-        const employee = raw.employees.find((e) => e?.id === 4 && e.name === 'Maya Chen');
-        if (employee) employee.name = DEFAULT_EMPLOYEES.find((e) => e.id === 4).name;
-      }
       // Older saves have the sample Processing order without payment details.
       const sample = raw.orders.find((o) => o.id === 'ORD-4820' && o.customer === 'Ashwani' && o.status === 'Processing' && !o.paymentRef);
       if (sample) Object.assign(sample, SAMPLE_PAYMENT, { keys: [] });
-      raw.role = sessionRole(); // a saved role never grants admin access
-      return raw;
+      return upgradeState(raw);
     }
   } catch { }
-  return {
-    role: sessionRole(),
+  return upgradeState({
     catalogMax: CATALOG_MAX,
     games: ensureDiscounts(structuredClone(DEFAULT_GAMES)),
     employees: structuredClone(DEFAULT_EMPLOYEES),
     orders: structuredClone(DEFAULT_ORDERS),
     inventoryLogs: structuredClone(DEFAULT_INVENTORY_LOGS),
-    soldKeysTotal: 200,
     cart: {},
     wishlist: [4, 6],
     notifications: [
       `Winter Sale is live! Random 0–20% discounts on all ${DEFAULT_GAMES.length} games.`,
       'Order #ORD-4821 completed via eSewa.',
     ],
-  };
+  });
 }
 
 const VALID_VIEWS = ['grid', 'list', 'compact'];
@@ -242,12 +315,16 @@ let adminPlatFilter = 'All Games';
 let orderStatusTab = 'All';
 let orderMethodFilter = 'All';
 let empSearch = '';
+let keySearch = '';
 let payMethod = 'eSewa';
 let lastOrder = null; // id of the order shown on the success page
 let payingId = null;
 let qrLoading = false;
 let showNotifs = false;
 let onlyWishlist = false;
+const LIST_PAGE_SIZE = 20;
+let listPage = 1;
+let listCriteria = ''; // the search, filters and sort that listPage belongs to
 let heroIndex = 0;
 saveState(); // pin first-load random discounts so they don't change on every reload
 
@@ -287,14 +364,23 @@ function toast(msg, err = false) {
   window.toastT = setTimeout(() => { t.className = 'toast'; }, 2800);
 }
 
+const cartLabel = (n) => `Cart, ${n} item${n === 1 ? '' : 's'}`;
 function cartCount() {
   return Object.values(state.cart).reduce((a, b) => a + Number(b || 0), 0);
 }
 
+const me = () => sessionUser(state.employees);
+const isStaff = () => state.role !== 'Customer';
+const can = (permission) => state.role === 'Admin' || (state.role === 'Staff' && !!me()?.permissions.includes(permission));
+
 function roleTabs() {
-  if (state.role !== 'Admin') return ['storefront', 'cart', 'orders', 'login'];
-  return ['storefront', 'reports', 'employees', 'games', 'inventory', 'orders', 'settings'];
+  if (!isStaff()) return ['storefront', 'cart', 'orders', 'login'];
+  return ['storefront', ...['reports', 'employees', 'games', 'inventory', 'orders', 'settings'].filter(can)];
 }
+
+// "to" is 'customer' or the permission staff need to see the message.
+const notify = (to, text) => state.notifications.unshift({ to, text });
+const seesNotice = (n) => (isStaff() ? can(n.to) && n.to !== 'customer' : n.to === 'customer');
 
 const NAV_DEF = {
   storefront: ['fa-store', 'Storefront'],
@@ -338,10 +424,12 @@ function setDrawer(open) {
 function render() {
   const k = focusKey();
   const allowed = roleTabs();
-  if (!allowed.includes(view) && !['cart', 'checkout', 'payment', 'success'].includes(view)) {
+  if (!allowed.includes(view) && !['cart', 'checkout', 'payment', 'success', 'orders'].includes(view)) {
     view = 'storefront';
   }
   const cCount = cartCount();
+  const notices = state.notifications.filter(seesNotice);
+  const userName = me()?.name || 'Customer';
 
   app.innerHTML = `
     <a class="skip-link" href="#view-root">Skip to content</a>
@@ -359,16 +447,17 @@ function render() {
         <nav class="side-nav">
           ${allowed.filter((k) => k !== 'login').map((k) => {
     const [ic, label] = NAV_DEF[k];
-    const needKey = k === 'orders' && state.role === 'Admin' ? state.orders.filter((o) => o.status === 'Processing').length : 0;
-    const badge = k === 'cart' && cCount ? `<span class="nav-badge">${cCount}</span>` : needKey ? `<span class="nav-badge">${needKey}<span class="sr-only"> paid, need a key</span></span>` : '';
+    const needKey = k === 'orders' && can('orders') ? state.orders.filter((o) => o.status === 'Processing').length : 0;
+    const badge = k === 'cart' ? `<span class="nav-badge" data-cart-count ${cCount ? '' : 'hidden'}>${cCount}</span>` : needKey ? `<span class="nav-badge">${needKey}<span class="sr-only"> paid, need a key</span></span>`
+      : k === 'orders' && newKeyOrders().length ? `<span class="nav-badge">${newKeyOrders().length}<span class="sr-only"> with a new key</span></span>` : '';
     return `<button type="button" class="nav-item ${view === k ? 'active' : ''}" data-nav="${k}" ${view === k ? 'aria-current="page"' : ''}><i class="fa-solid ${ic}" aria-hidden="true"></i><span>${label}</span>${badge}</button>`;
   }).join('')}
         </nav>
 
         <div class="role-box">
-          ${state.role === 'Admin'
-    ? '<p class="role-title">Logged in as Admin</p><button type="button" class="btn btn-sm btn-block" data-logout><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>'
-    : '<p class="role-title">Store staff</p><button type="button" class="btn btn-sm btn-block" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i> Admin login</button>'}
+          ${isStaff()
+    ? `<p class="role-title">${esc(userName)} · ${esc(me().role)}</p><button type="button" class="btn btn-sm btn-block" data-logout><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>`
+    : '<p class="role-title">Store staff</p><button type="button" class="btn btn-sm btn-block" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i> Staff login</button>'}
         </div>
 
         <div class="side-footer">
@@ -393,37 +482,37 @@ function render() {
             </button>
             <div class="menu menu-start" id="browse-menu" role="menu" aria-labelledby="browse-btn">
               <div class="menu-heading" role="presentation">Genres</div>
-              ${GENRES.map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-genre="${x}"><i class="fa-solid ${GENRE_ICONS[x]}" aria-hidden="true"></i>${x}</button>`).join('')}
+              ${genres().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-genre="${esc(x)}"><i class="fa-solid ${genreIcon(x)}" aria-hidden="true"></i>${esc(x)}</button>`).join('')}
               <div class="menu-sep" role="separator"></div>
               <div class="menu-heading" role="presentation">Platforms</div>
-              ${PLATFORMS.map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-plat="${x}">${x}</button>`).join('')}
+              ${platforms().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-plat="${esc(x)}">${esc(x)}</button>`).join('')}
               <div class="menu-sep" role="separator"></div>
               <button type="button" role="menuitem" tabindex="-1" data-browse-all>All games</button>
             </div>
           </div>
 
           <div class="top-right">
-            <button type="button" class="icon-btn" data-nav="cart" aria-label="Cart, ${cCount} item${cCount === 1 ? '' : 's'}">
+            <button type="button" class="icon-btn" data-nav="cart" aria-label="${cartLabel(cCount)}">
               <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-              <span class="badge-count" id="cart-badge" ${cCount ? '' : 'hidden'}>${cCount}</span>
+              <span class="badge-count" id="cart-badge" data-cart-count ${cCount ? '' : 'hidden'}>${cCount}</span>
             </button>
             <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications" aria-expanded="${showNotifs}" aria-haspopup="true">
               <i class="fa-solid fa-bell" aria-hidden="true"></i>
-              ${state.notifications.length ? `<span class="badge-count alt">${state.notifications.length}</span>` : ''}
+              ${notices.length ? `<span class="badge-count alt">${notices.length}</span>` : ''}
             </button>
             <div class="menu-wrap">
-              <button type="button" class="avatar-btn menu-trigger" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="Account menu (${esc(state.role)})">
-                <span class="avatar" aria-hidden="true">${esc(state.role[0])}</span>
-                <span class="avatar-name">${esc(state.role)}</span>
+              <button type="button" class="avatar-btn menu-trigger" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="Account menu (${esc(userName)})">
+                <span class="avatar" aria-hidden="true">${esc(userName[0])}</span>
+                <span class="avatar-name">${esc(userName)}</span>
                 <i class="fa-solid fa-chevron-down menu-chevron" aria-hidden="true"></i>
               </button>
               <div class="menu menu-end" id="account-menu" role="menu" aria-labelledby="account-btn">
-                <div class="menu-heading" role="presentation">${state.role === 'Admin' ? 'Logged in as Admin' : 'Browsing as Customer'}</div>
-                <button type="button" role="menuitem" tabindex="-1" data-nav="orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i>${state.role === 'Admin' ? 'Orders' : 'My orders'}</button>
-                ${state.role === 'Admin' ? `
-                <button type="button" role="menuitem" tabindex="-1" data-nav="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</button>
+                <div class="menu-heading" role="presentation">${isStaff() ? `Logged in as ${esc(me().role)}` : 'Browsing as Customer'}</div>
+                <button type="button" role="menuitem" tabindex="-1" data-nav="orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i>${can('orders') ? 'Orders' : 'My orders'}</button>
+                ${isStaff() ? `
+                ${can('settings') ? '<button type="button" role="menuitem" tabindex="-1" data-nav="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</button>' : ''}
                 <button type="button" role="menuitem" tabindex="-1" data-logout><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Log out</button>` : `
-                <button type="button" role="menuitem" tabindex="-1" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i>Admin login</button>`}
+                <button type="button" role="menuitem" tabindex="-1" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i>Staff login</button>`}
               </div>
             </div>
 
@@ -431,9 +520,9 @@ function render() {
               <div class="notif-pop" role="dialog" aria-label="Notifications">
                 <div class="notif-head">
                   <b>Notifications</b>
-                  ${state.notifications.length ? '<button type="button" class="btn btn-ghost btn-sm" id="clear-notifs">Clear all</button>' : ''}
+                  ${notices.length ? '<button type="button" class="btn btn-ghost btn-sm" id="clear-notifs">Clear all</button>' : ''}
                 </div>
-                ${state.notifications.length ? state.notifications.slice(0, 6).map((n) => `<div class="notif-item">${esc(n)}</div>`).join('') : '<div class="notif-empty"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i> You\'re all caught up.</div>'}
+                ${notices.length ? notices.slice(0, 6).map((n) => `<div class="notif-item">${esc(n.text)}</div>`).join('') : '<div class="notif-empty"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i> You\'re all caught up.</div>'}
               </div>
             ` : ''}
           </div>
@@ -512,7 +601,7 @@ function getPopularTags(games) {
 
 function filteredGames() {
   // Cache on the games array identity too: edits/stock changes must invalidate it.
-  const key = JSON.stringify([state.games.map((g) => `${g.id}:${g.stock}:${g.price}:${g.title}`).join(), searchQ, selectedGenres, selectedPlatforms, selectedTags, sortBy, onlyWishlist && state.wishlist]);
+  const key = JSON.stringify([state.games.map((g) => [g.id, g.stock, g.price, g.discount, g.title, g.genre, g.platform, g.launcher, g.description, g.image]).join(), searchQ, selectedGenres, selectedPlatforms, selectedTags, sortBy, onlyWishlist && state.wishlist]);
   if (key === _filterCacheKey) return _filterCacheVal;
   const q = searchQ.trim().toLowerCase();
   const selectedLower = selectedTags.map((t) => t.toLowerCase());
@@ -546,9 +635,10 @@ function winterCountdownText() {
   return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
 
-const GENRES = ['Action', 'RPG', 'FPS', 'Horror', 'Fighting', 'Strategy'];
-const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Nintendo'];
+const genres = () => state.categories.map((c) => c.name);
+const platforms = () => state.platforms.map((p) => p.name);
 const GENRE_ICONS = { Action: 'fa-bolt', RPG: 'fa-dragon', FPS: 'fa-crosshairs', Horror: 'fa-skull', Fighting: 'fa-hand-fist', Strategy: 'fa-chess-knight' };
+const genreIcon = (name) => GENRE_ICONS[name] || 'fa-tag';
 
 function featuredGames() {
   return [...state.games].filter((g) => g.stock > 0).sort((a, b) => b.salesCount - a.salesCount).slice(0, 5);
@@ -586,7 +676,6 @@ function viewHero() {
               <div class="hero-meta">
                 <span><i class="fa-solid fa-star" aria-hidden="true"></i> ${f.rating}</span>
                 <span>${esc(f.platform)} · ${esc(f.launcher)}</span>
-                <span>${f.salesCount.toLocaleString()} sold</span>
               </div>
               <div class="hero-actions">
                 ${priceBlock(f, 'price-lg')}
@@ -620,10 +709,10 @@ function viewHero() {
     <section aria-labelledby="genres-heading" class="section" ${rv('genres')}>
       <div class="section-head"><h2 id="genres-heading">Browse by genre</h2></div>
       <div class="genre-grid">
-        ${GENRES.map((name) => `
-          <button type="button" class="genre-tile" data-genre-tile="${name}">
-            <i class="fa-solid ${GENRE_ICONS[name]}" aria-hidden="true"></i>
-            <span class="genre-name">${name}</span>
+        ${genres().map((name) => `
+          <button type="button" class="genre-tile" data-genre-tile="${esc(name)}">
+            <i class="fa-solid ${genreIcon(name)}" aria-hidden="true"></i>
+            <span class="genre-name">${esc(name)}</span>
             <span class="genre-count">${state.games.filter((x) => x.genre === name).length} games</span>
           </button>
         `).join('')}
@@ -632,8 +721,40 @@ function viewHero() {
   `;
 }
 
+// Pages for the game list, shared by the grid, list and compact views. A new search, filter or sort starts at page 1; if the list gets shorter, stay within its last page.
+function listPaging(total) {
+  const criteria = JSON.stringify([searchQ.trim(), selectedGenres, selectedPlatforms, selectedTags, onlyWishlist, sortBy]);
+  if (criteria !== listCriteria) listPage = 1;
+  listCriteria = criteria;
+  const pages = Math.max(1, Math.ceil(total / LIST_PAGE_SIZE));
+  listPage = Math.min(listPage, pages);
+  const start = (listPage - 1) * LIST_PAGE_SIZE;
+  return { pages, start, end: Math.min(start + LIST_PAGE_SIZE, total) };
+}
+
+function pagination(pages) {
+  if (pages < 2) return '';
+  const arrow = (key, label, icon, disabled) => `<button type="button" class="page-btn" data-page="${key}" aria-label="${label}" ${disabled ? 'disabled' : ''}><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`;
+  return `
+        <nav class="pagination" aria-label="Game list pages">
+          ${arrow('prev', 'Previous page', 'fa-chevron-left', listPage === 1)}
+          ${Array.from({ length: pages }, (_, i) => i + 1).map((n) => `<button type="button" class="page-btn ${n === listPage ? 'active' : ''}" data-page="${n}" aria-label="Page ${n}" ${n === listPage ? 'aria-current="page"' : ''}>${n}</button>`).join('')}
+          ${arrow('next', 'Next page', 'fa-chevron-right', listPage === pages)}
+        </nav>`;
+}
+
+function goToPage(n, focusCurrent) {
+  if (!$(`[data-page="${n}"]`)) return; // past the first or last page
+  listPage = n;
+  renderMain();
+  // An arrow that was just disabled can't keep focus, so move it to the current page.
+  if (focusCurrent || !document.activeElement?.closest('.pagination')) $('.page-btn.active')?.focus({ preventScroll: true });
+  $('.sort-bar')?.scrollIntoView({ behavior: 'instant' });
+}
+
 function viewStorefront() {
   const list = filteredGames();
+  const paging = listPaging(list.length);
   const filtering = selectedGenres.length || selectedPlatforms.length || selectedTags.length || searchQ.trim() || onlyWishlist;
 
   return `
@@ -658,19 +779,19 @@ function viewStorefront() {
           <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters ${filtering ? '<span class="dot" aria-label="active"></span>' : ''}</summary>
           <fieldset class="filter-group">
             <legend class="filter-title">Genre</legend>
-            ${GENRES.map((g) => `
+            ${genres().map((g) => `
               <label class="check-row">
-                <input type="checkbox" data-filter-genre="${g}" ${selectedGenres.includes(g) ? 'checked' : ''}>
-                <span>${g}</span>
+                <input type="checkbox" data-filter-genre="${esc(g)}" ${selectedGenres.includes(g) ? 'checked' : ''}>
+                <span>${esc(g)}</span>
               </label>
             `).join('')}
           </fieldset>
           <fieldset class="filter-group">
             <legend class="filter-title">Platform</legend>
-            ${PLATFORMS.map((p) => `
+            ${platforms().map((p) => `
               <label class="check-row">
-                <input type="checkbox" data-filter-plat="${p}" ${selectedPlatforms.includes(p) ? 'checked' : ''}>
-                <span>${p}</span>
+                <input type="checkbox" data-filter-plat="${esc(p)}" ${selectedPlatforms.includes(p) ? 'checked' : ''}>
+                <span>${esc(p)}</span>
               </label>
             `).join('')}
           </fieldset>
@@ -714,7 +835,7 @@ function viewStorefront() {
     })()}
 
         <div class="sort-bar">
-          <span class="result-count" aria-live="polite">Showing <b>${list.length}</b> of ${state.games.length} games</span>
+          <span class="result-count" aria-live="polite">Showing ${paging.pages > 1 ? `<b>${paging.start + 1}–${paging.end}</b> of ${list.length}` : `<b>${list.length}</b> of ${state.games.length}`} games</span>
           <div class="view-switcher" role="group" aria-label="View layout switcher">
             <button type="button" class="view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view-mode="grid" title="Grid View" aria-label="Grid View" aria-pressed="${viewMode === 'grid'}">
               <i class="fa-solid fa-grip"></i>
@@ -728,7 +849,8 @@ function viewStorefront() {
           </div>
         </div>
 
-        ${renderStoreGames(list)}
+        ${renderStoreGames(list.slice(paging.start, paging.end))}
+        ${pagination(paging.pages)}
       </div>
     </div>
   `;
@@ -964,14 +1086,18 @@ function viewCheckout() {
 
     <div class="split-main">
       ${payMethodPicker(payMethod)}
-      <div class="panel">
+      <form class="panel" id="buyer-form">
+        <h2 class="panel-title">Your details</h2>
+        ${field('Name', 'name', state.buyer?.name, 'required maxlength="60" autocomplete="name"')}
+        ${field('Email', 'email', state.buyer?.email, 'type="email" required maxlength="100" autocomplete="email"')}
+        <p class="form-error" role="alert" hidden></p>
         <h2 class="panel-title">Order summary</h2>
         <ul class="plain-list">
           ${items.map((x) => `<li><span>${esc(x.game.title)} × ${x.qty}</span><span class="mono">${cash(salePrice(x.game) * x.qty)}</span></li>`).join('')}
           <li><b>Total</b><b class="mono">${cash(total)}</b></li>
         </ul>
-        <button type="button" class="btn btn-primary btn-lg btn-block" id="place-order" style="margin-top:16px">Continue to ${esc(payMethod)} payment</button>
-      </div>
+        <button class="btn btn-primary btn-lg btn-block" id="place-order" style="margin-top:16px">Continue to ${esc(payMethod)} payment</button>
+      </form>
     </div>
   `;
 }
@@ -981,8 +1107,9 @@ function viewCheckout() {
 const TEST_CARDS = { 4242424242424242: 'approved', 4000000000000002: 'declined' };
 const findOrder = (id) => state.orders.find((o) => o.id === id);
 const canPay = (o) => o?.status === 'Pending' && o.customer === state.role;
-// Admins see every order; customers only the ones they placed.
-const canSee = (o) => !!o && (state.role === 'Admin' || o.customer === state.role);
+// Staff who manage orders see every order; everyone else only the ones they placed.
+const canSee = (o) => !!o && (can('orders') || o.customer === state.role);
+const buyerName = (o) => o.buyer?.name || o.customer;
 
 function viewPayment() {
   const o = findOrder(payingId);
@@ -1036,6 +1163,30 @@ function viewPayment() {
 
 /* ---------------- Screen 5: Receive Activation Keys ---------------- */
 const AWAITING_KEY = 'The store is checking your payment. Your keys will appear in Orders once they are sent.';
+// Where to enter a key, by launcher. The steps before and after are the same everywhere.
+const REDEEM_AT = {
+  Steam: 'In the Steam app, open the Games menu and choose "Activate a Product on Steam".',
+  GOG: 'Go to gog.com/redeem.',
+  'EA App': 'In the EA app, choose "Redeem code".',
+  Rockstar: 'On the Rockstar Games website, open your account menu and choose "Redeem Code".',
+  'Ubisoft Connect': 'In Ubisoft Connect, open the menu and choose "Activate a key".',
+  'PlayStation Store': 'In PlayStation Store, open the menu and choose "Redeem Code".',
+  'Xbox Store': 'Go to microsoft.com/redeem, or choose "Redeem" in the store on your Xbox.',
+  'Nintendo eShop': 'In Nintendo eShop, choose "Enter Code".',
+};
+
+function redeemHelp(keys) {
+  return [...new Set(keys.map((k) => k.launcher))].map((name) => `
+        <section class="redeem-help">
+          <h3>How to redeem on ${esc(name)}</h3>
+          <ol>
+            <li>Copy your key and log in to your ${esc(name)} account.</li>
+            <li>${esc(Object.hasOwn(REDEEM_AT, name) ? REDEEM_AT[name] : `Find the option to redeem a code on ${name}.`)}</li>
+            <li>Enter the key and confirm. The game is then added to your account, ready to download.</li>
+          </ol>
+        </section>`).join('') + (keys.length ? '<p class="fine-print">This is a demo store, so its sample keys won\'t work on real accounts.</p>' : '');
+}
+
 function viewSuccess() {
   const o = findOrder(lastOrder);
   if (!canSee(o) || o.status === 'Pending') return viewOrders();
@@ -1071,6 +1222,7 @@ function viewSuccess() {
             </button>
           </div>
         `).join('')}
+        ${redeemHelp(o.keys)}
       </div>
     </div>
   `;
@@ -1095,7 +1247,7 @@ function viewEmployees() {
       </div>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>Employee</th><th>Role</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+          <thead><tr><th>Employee</th><th>Role</th><th>Can access</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
           <tbody>
             ${list.map((e) => `
               <tr>
@@ -1106,10 +1258,12 @@ function viewEmployees() {
                   </div>
                 </td>
                 <td><span class="pill purple">${esc(e.role)}</span></td>
+                <td class="muted">${e.role === 'Admin' ? 'Everything' : esc(e.permissions.map((p) => p[0].toUpperCase() + p.slice(1)).join(', ')) || 'Storefront only'}</td>
                 <td><span class="pill ${e.status === 'Active' ? 'ok' : 'bad'}">${esc(e.status)}</span></td>
-                <td style="text-align:right">
+                <td style="text-align:right;white-space:nowrap">${e.id === OWNER_ID ? '<span class="muted">Store owner</span>' : e.id === me()?.id ? '<span class="muted">You</span>' : `
+                  <button type="button" class="btn btn-sm" data-edit-emp="${e.id}" aria-label="Edit ${esc(e.name)}">Edit</button>
                   <button type="button" class="btn btn-sm" data-toggle-emp="${e.id}">${e.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-del-emp="${e.id}"><i class="fa-solid fa-trash"></i></button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-emp="${e.id}" aria-label="Remove ${esc(e.name)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`}
                 </td>
               </tr>
             `).join('')}
@@ -1121,8 +1275,30 @@ function viewEmployees() {
 }
 
 /* ---------------- Screen 7: Manage Games & Categories ---------------- */
+// Categories and platforms work the same way; "prop" is where a game stores the name.
+const CATALOG_LISTS = { categories: { one: 'category', title: 'Categories', prop: 'genre' }, platforms: { one: 'platform', title: 'Platforms', prop: 'platform' } };
+
+function catalogList(kind) {
+  const { one, title, prop } = CATALOG_LISTS[kind];
+  return `
+      <div class="panel table-wrap">
+        <div class="panel-head"><h2 class="panel-title">${title}</h2><button type="button" class="btn btn-sm" data-list-edit="${kind}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add ${one}</button></div>
+        <table class="table"><tbody>
+          ${state[kind].map((x) => `
+            <tr>
+              <td><b>${esc(x.name)}</b>${x.description ? `<div class="muted" style="font-size:12px">${esc(x.description)}</div>` : ''}</td>
+              <td class="muted">${state.games.filter((g) => g[prop] === x.name).length} games</td>
+              <td style="text-align:right;white-space:nowrap">
+                <button type="button" class="btn btn-sm" data-list-edit="${kind}" data-id="${x.id}" aria-label="Edit ${esc(x.name)}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-list-del="${kind}" data-id="${x.id}" aria-label="Remove ${esc(x.name)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+              </td>
+            </tr>`).join('')}
+        </tbody></table>
+      </div>`;
+}
+
 function viewManageGames() {
-  const plats = ['All Games', 'PC', 'PlayStation', 'Xbox', 'Nintendo'];
+  const plats = ['All Games', ...platforms()];
   const list = state.games.filter((g) => adminPlatFilter === 'All Games' || g.platform === adminPlatFilter);
   return `
     <div class="view-head">
@@ -1133,8 +1309,10 @@ function viewManageGames() {
       <button type="button" class="btn btn-primary" id="add-game-btn"><i class="fa-solid fa-plus"></i> Add Game</button>
     </div>
 
+    <div class="report-grid" style="margin-bottom:20px">${catalogList('categories')}${catalogList('platforms')}</div>
+
     <div class="pills-row" style="margin-bottom:20px">
-      ${plats.map((p) => `<button type="button" class="sort-pill ${adminPlatFilter === p ? 'active' : ''}" data-admin-plat="${p}">${p}</button>`).join('')}
+      ${plats.map((p) => `<button type="button" class="sort-pill ${adminPlatFilter === p ? 'active' : ''}" data-admin-plat="${esc(p)}">${esc(p)}</button>`).join('')}
     </div>
 
     <div class="game-grid">
@@ -1159,10 +1337,17 @@ function viewManageGames() {
 }
 
 /* ---------------- Screen 8: Suppliers & Inventory ---------------- */
+const supplierName = (id) => state.suppliers.find((s) => s.id === id)?.name || 'Unknown supplier';
+
 function viewInventory() {
-  const available = state.games.reduce((s, g) => s + g.stock, 0);
-  const sold = state.soldKeysTotal;
-  const total = available + sold;
+  const total = state.keys.length;
+  const sold = state.keys.filter((k) => k.orderId).length;
+  const available = total - sold;
+  const titles = new Map([...state.orders.flatMap((o) => o.items.map((i) => [i.gameId, i.title])), ...state.games.map((g) => [g.id, g.title])]);
+  const q = keySearch.trim().toLowerCase();
+  const found = state.keys
+    .filter((k) => !q || `${k.code} ${titles.get(k.gameId)} ${supplierName(k.supplierId)} ${k.orderId || 'available'}`.toLowerCase().includes(q))
+    .sort((a, b) => !!b.orderId - !!a.orderId);
 
   return `
     <div class="view-head">
@@ -1184,8 +1369,50 @@ function viewInventory() {
       </div>
       <div class="kpi-card">
         <div><div class="muted" style="font-size:12px">Sold</div><div class="metric-val" style="font-size:28px;color:var(--amber)">${sold}</div></div>
-        <div class="kpi-icon amber"><i class="fa-solid fa-cart-check"></i></div>
+        <div class="kpi-icon amber"><i class="fa-solid fa-cart-shopping"></i></div>
       </div>
+    </div>
+
+    <div class="panel table-wrap" style="margin-bottom:20px">
+      <div class="panel-head"><h2 class="panel-title">Suppliers</h2><button type="button" class="btn btn-sm" data-edit-supplier=""><i class="fa-solid fa-plus" aria-hidden="true"></i> Add supplier</button></div>
+      <table class="table">
+        <thead><tr><th>Supplier</th><th>Phone</th><th>Available keys</th><th>Sold keys</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody>
+          ${state.suppliers.map((s) => {
+    const keys = state.keys.filter((k) => k.supplierId === s.id);
+    const gone = keys.filter((k) => k.orderId).length;
+    return `
+            <tr>
+              <td><b>${esc(s.name)}</b><div class="muted" style="font-size:12px">${esc(s.email)}</div></td>
+              <td>${esc(s.phone || '—')}</td>
+              <td class="mono">${keys.length - gone}</td>
+              <td class="mono">${gone}</td>
+              <td style="text-align:right;white-space:nowrap">
+                <button type="button" class="btn btn-sm" data-edit-supplier="${s.id}" aria-label="Edit ${esc(s.name)}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-supplier="${s.id}" aria-label="Remove ${esc(s.name)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+              </td>
+            </tr>`;
+  }).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel table-wrap" style="margin-bottom:20px">
+      <div class="panel-head"><h2 class="panel-title">Activation keys</h2><span class="muted" aria-live="polite">Showing ${Math.min(found.length, 20)} of ${found.length}</span></div>
+      <input type="search" id="key-search" class="input" style="max-width:340px;margin-bottom:12px" aria-label="Search keys" placeholder="Search by game, supplier, order or key…" value="${esc(keySearch)}">
+      <table class="table">
+        <thead><tr><th>Key</th><th>Game</th><th>Supplier</th><th>Status</th><th>Order</th></tr></thead>
+        <tbody>
+          ${found.slice(0, 20).map((k) => `
+            <tr>
+              <td class="mono">${esc(k.code.replace(/-[^-]+-/, '-••••-'))}</td>
+              <td>${esc(titles.get(k.gameId) || 'Deleted game')}</td>
+              <td>${esc(supplierName(k.supplierId))}</td>
+              <td><span class="pill ${k.orderId ? 'warn' : 'ok'}">${k.orderId ? 'Sold' : 'Available'}</span></td>
+              <td class="mono">${k.orderId ? `#${esc(k.orderId)}` : '—'}</td>
+            </tr>`).join('') || '<tr><td colspan="5" class="muted">No keys match this search.</td></tr>'}
+        </tbody>
+      </table>
     </div>
 
     <div class="panel">
@@ -1205,10 +1432,17 @@ function viewInventory() {
 
 /* ---------------- Screen 9: Orders & Payments ---------------- */
 // Processing always means paid, with the key still to be sent.
-const statusLabel = (s) => (s !== 'Processing' ? s : state.role === 'Admin' ? 'Paid, needs key' : 'Paid, awaiting key');
+const statusLabel = (s) => (s !== 'Processing' ? s : can('orders') ? 'Paid, needs key' : 'Paid, awaiting key');
+
+// The buyer's orders whose key was sent but not opened yet. Staff who send keys don't need telling.
+const newKeyOrders = () => (can('orders') ? [] : state.orders.filter((o) => o.newKey && canSee(o)));
+function keyReadyText(o) {
+  const titles = [...new Set(o.keys.map((k) => k.title))].join(', ');
+  return o.keys.length === 1 ? `Your key for ${titles} is ready` : `Your keys for ${titles} are ready`;
+}
 
 function viewOrders() {
-  const isAdmin = state.role === 'Admin';
+  const isAdmin = can('orders');
   const list = state.orders.filter((o) => canSee(o) && (orderStatusTab === 'All' || o.status === orderStatusTab)
     && (orderMethodFilter === 'All' || o.method === orderMethodFilter));
 
@@ -1223,24 +1457,32 @@ function viewOrders() {
       </select>
     </div>
 
+    ${newKeyOrders().map((o) => `
+      <div class="key-alert">
+        <i class="fa-solid fa-key" aria-hidden="true"></i>
+        <div><b>${esc(keyReadyText(o))}</b><div class="muted">Order #${esc(o.id)}</div></div>
+        <button type="button" class="btn btn-primary btn-sm" data-view-order="${esc(o.id)}" aria-label="View ${o.keys.length === 1 ? 'key' : 'keys'} for order ${esc(o.id)}">View ${o.keys.length === 1 ? 'key' : 'keys'}</button>
+      </div>`).join('')}
+
     <div class="pills-row" style="margin-bottom:18px">
       ${['All', 'Pending', 'Processing', 'Completed'].map((s) => `<button type="button" class="sort-pill ${orderStatusTab === s ? 'active' : ''}" data-order-tab="${s}">${statusLabel(s)}</button>`).join('')}
     </div>
 
     <div class="panel table-wrap">
       <table class="table">
-        <thead><tr><th>Order ID</th><th>Date</th><th>Method</th><th>Status</th><th>Amount</th><th style="text-align:right">Action</th></tr></thead>
+        <thead><tr><th>Order ID</th>${isAdmin ? '<th>Customer</th>' : ''}<th>Date</th><th>Method</th><th>Status</th><th>Amount</th><th style="text-align:right">Action</th></tr></thead>
         <tbody>
           ${list.length ? list.map((o) => `
             <tr>
-              <td class="mono"><b>#${esc(o.id)}</b></td>
+              <td class="mono" style="white-space:nowrap"><b>#${esc(o.id)}</b></td>
+              ${isAdmin ? `<td>${esc(buyerName(o))}</td>` : ''}
               <td class="muted">${esc(o.date)}</td>
               <td>${esc(o.method)}</td>
               <td><span class="pill ${o.status === 'Completed' ? 'ok' : o.status === 'Processing' ? 'purple' : 'warn'}">${esc(statusLabel(o.status))}</span></td>
               <td class="mono" style="color:var(--emerald)">${cash(o.amount)}</td>
               <td style="text-align:right;white-space:nowrap">${canPay(o) ? `<button type="button" class="btn btn-primary btn-sm" data-pay-order="${esc(o.id)}">Pay now</button> ` : ''}<button type="button" class="btn btn-sm ${isAdmin && o.status === 'Processing' ? 'btn-primary' : ''}" data-view-order="${esc(o.id)}">${isAdmin && o.status === 'Processing' ? 'Check payment' : 'View'}</button></td>
             </tr>
-          `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">${state.orders.some(canSee) ? 'No orders match this filter.' : 'No orders yet. Games you buy will appear here.'}</td></tr>`}
+          `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">${state.orders.some(canSee) ? 'No orders match this filter.' : 'No orders yet. Games you buy will appear here.'}</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -1253,8 +1495,9 @@ function viewReports() {
   const revenue = paid.reduce((s, o) => s + Number(o.amount || 0), 0);
   const avg = paid.length ? revenue / paid.length : 0;
   const lowStock = state.games.filter((g) => g.stock < 10).sort((a, b) => a.stock - b.stock);
-  const top = [...state.games].sort((a, b) => b.salesCount - a.salesCount).slice(0, 8);
-  const maxSales = Math.max(1, ...top.map((g) => g.salesCount));
+  const units = {};
+  for (const i of paid.flatMap((o) => o.items)) units[i.title] = (units[i.title] || 0) + i.qty;
+  const top = Object.entries(units).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const byMethod = {};
   for (const o of paid) byMethod[o.method] = (byMethod[o.method] || 0) + Number(o.amount || 0);
   const maxMethod = Math.max(1, ...Object.values(byMethod));
@@ -1282,13 +1525,13 @@ function viewReports() {
       ${kpi('Revenue (paid)', cash(revenue), 'fa-dollar-sign')}
       ${kpi('Orders', state.orders.length, 'fa-bag-shopping')}
       ${kpi('Avg. order value', cash(avg), 'fa-receipt')}
-      ${kpi('Keys sold', state.soldKeysTotal, 'fa-key')}
+      ${kpi('Keys sold', state.keys.filter((k) => k.orderId).length, 'fa-key')}
     </div>
 
     <div class="report-grid">
       <div class="panel">
         <h2 class="panel-title">Best sellers (units sold)</h2>
-        ${top.map((g) => bar(g.title, g.salesCount, maxSales, g.salesCount)).join('')}
+        ${top.map(([title, n]) => bar(title, n, top[0][1], n)).join('') || '<p class="muted">No paid orders yet.</p>'}
       </div>
       <div class="panel">
         <h2 class="panel-title">Revenue by payment method</h2>
@@ -1304,9 +1547,9 @@ function viewReports() {
 function viewLogin() {
   return `
     <form class="panel login-panel" id="login-form" novalidate>
-      <h1>Admin login</h1>
-      <p class="view-sub">For store staff. Customers can shop without an account.</p>
-      <div class="field"><label for="login-user">Username</label><input id="login-user" class="input" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="login-error"></div>
+      <h1>Staff login</h1>
+      <p class="view-sub">For admins and employees. Customers can shop without an account.</p>
+      <div class="field"><label for="login-user">Username or email</label><input id="login-user" class="input" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="login-error"></div>
       <div class="field"><label for="login-pass">Password</label><input id="login-pass" class="input" type="password" autocomplete="current-password" aria-describedby="login-error"></div>
       <p class="form-error" id="login-error" role="alert" hidden></p>
       <button class="btn btn-primary btn-lg btn-block">Log in</button>
@@ -1364,6 +1607,32 @@ function openModal(title, html, large = false) {
   return b;
 }
 
+const field = (label, name, value = '', attrs = 'required') => `<div class="field"><label for="f-${name}">${label}</label><input id="f-${name}" name="${name}" value="${esc(value)}" ${attrs}></div>`;
+const choice = (label, name, options, value) => `<div class="field"><label for="f-${name}">${label}</label><select id="f-${name}" name="${name}">${options.map(([v, text]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></div>`;
+const formValues = (form) => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+const sameText = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+function formError(form, msg) {
+  const el = $('.form-error', form);
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+// A dialog with a form. save(values) returns an error message, or nothing once it has changed the state.
+function formModal(title, fields, button, save, large) {
+  const box = openModal(title, `<form>${fields}<p class="form-error" role="alert" hidden></p><button class="btn btn-primary btn-block">${button}</button></form>`, large);
+  const form = $('form', box);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const error = save(formValues(form));
+    if (error) return formError(form, error);
+    saveState();
+    box.remove();
+    render();
+  };
+  return box;
+}
+
 const SPEC_FIELDS = [['os', 'OS'], ['processor', 'Processor'], ['memory', 'Memory'], ['graphics', 'Graphics'], ['storage', 'Storage']];
 
 function openGameDetailModal(id) {
@@ -1410,7 +1679,7 @@ function openGameDetailModal(id) {
         <button type="button" class="btn btn-ghost btn-block" id="modal-wish-btn" aria-pressed="${wished}">
           <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart" aria-hidden="true"></i> ${wished ? 'On your wishlist' : 'Add to wishlist'}
         </button>
-        <p class="fine-print">${g.salesCount.toLocaleString()} sold · Redeem on ${esc(g.launcher)}</p>
+        <p class="fine-print">Redeem on ${esc(g.launcher)}</p>
       </aside>
     </div>
     ${similar.length ? `
@@ -1425,7 +1694,7 @@ function openGameDetailModal(id) {
       </div>` : ''}
   `, true);
 
-  $('#modal-add-cart', box).onclick = () => { addToCart(g.id); box.remove(); };
+  $('#modal-add-cart', box).onclick = () => { addToCart(g.id, $('.detail-hero-img', box)); box.remove(); };
   $('#modal-buy-now', box).onclick = () => {
     if (!state.cart[g.id]) addToCart(g.id);
     box.remove();
@@ -1437,7 +1706,60 @@ function openGameDetailModal(id) {
 }
 
 
-function addToCart(id) {
+// The cover to fly from: the card's own image, or in the slideshow the active thumbnail (the backdrop if that is off screen).
+function artFor(btn) {
+  const hero = btn.closest('.hero');
+  if (hero) return [$('.hero-thumb.active img', hero), $('.hero-bg.is-active', hero)].find((img) => img && onScreen(img));
+  return btn.closest('.game-card')?.querySelector('.cover-img');
+}
+
+function onScreen(el) {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+}
+
+function bumpCart() {
+  const badge = $('#cart-badge');
+  if (!badge) return;
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+}
+
+// Flies a copy of the cover to the header cart, then bumps the badge. Without a flight the badge bumps at once.
+async function flyToCart(img) {
+  if (reduceMotion.matches || !img?.naturalWidth || !onScreen(img)) return bumpCart();
+  const from = img.getBoundingClientRect();
+  const ghost = img.cloneNode();
+  await null; // the details dialog closes right after this, which can move the cart sideways
+  const cart = $('.topbar [data-nav="cart"]');
+  if (!cart || !onScreen(cart)) return bumpCart();
+  const to = cart.getBoundingClientRect();
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+
+  ghost.className = 'cart-fly';
+  ghost.alt = '';
+  ghost.decoding = 'sync';
+  ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+  document.body.append(ghost);
+
+  // Points on a quadratic curve that rises first and then swings across to the cart.
+  const steps = 12;
+  const frames = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const curve = (bend) => 2 * (1 - t) * t * bend + t * t;
+    return {
+      transform: `translate(${dx * curve(0.3)}px, ${dy * curve(0.7)}px) scale(${1 + (24 / from.width - 1) * t})`,
+      opacity: t < 0.6 ? 1 : 1 - (t - 0.6) * 2,
+    };
+  });
+  const flight = ghost.animate(frames, { duration: 400, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' }); // --ease-in-out
+  flight.oncancel = () => ghost.remove();
+  flight.onfinish = () => { ghost.remove(); bumpCart(); };
+}
+
+function addToCart(id, img) {
   const g = state.games.find((x) => x.id === Number(id));
   if (!g) return;
   const cur = state.cart[g.id] || 0;
@@ -1445,14 +1767,10 @@ function addToCart(id) {
   state.cart[g.id] = cur + 1;
   saveState();
   toast(`${g.title} added to cart`);
-  const badge = $('#cart-badge');
-  if (badge) {
-    badge.hidden = false;
-    badge.textContent = String(cartCount());
-    badge.classList.remove('bump');
-    void badge.offsetWidth;
-    badge.classList.add('bump');
-  }
+  // The page isn't redrawn here, so update the header and sidebar counts directly.
+  $$('[data-cart-count]').forEach((el) => { el.hidden = false; el.textContent = String(cartCount()); });
+  $('.topbar [data-nav="cart"]')?.setAttribute('aria-label', cartLabel(cartCount()));
+  flyToCart(img);
 }
 
 function toggleWish(id) {
@@ -1464,7 +1782,7 @@ function toggleWish(id) {
 }
 
 // Step 1: save an unpaid order. No keys are created and no stock is taken here.
-function placeOrder(method) {
+function placeOrder(method, buyer) {
   const entries = Object.entries(state.cart)
     .map(([id, qty]) => ({ game: state.games.find((g) => g.id === Number(id)), qty: Number(qty) }))
     .filter((x) => x.game && x.qty > 0);
@@ -1480,6 +1798,7 @@ function placeOrder(method) {
     id: 'ORD-' + (Math.max(4821, ...state.orders.map((o) => Number(String(o.id).split('-')[1]) || 0)) + 1),
     date: timeNow(),
     customer: state.role,
+    buyer,
     method,
     status: 'Pending',
     amount: Math.round(entries.reduce((s, x) => s + salePrice(x.game) * x.qty, 0) * 100) / 100,
@@ -1606,22 +1925,23 @@ function reserveStock(order) {
   let count = 0;
   for (const i of order.items) {
     const game = state.games.find((g) => g.id === i.gameId);
+    state.keys.filter((k) => k.gameId === i.gameId && !k.orderId).slice(0, i.qty).forEach((k) => { k.orderId = order.id; });
     game.stock -= i.qty;
     game.salesCount += i.qty;
     count += i.qty;
   }
   order.reserved = true;
-  state.soldKeysTotal += count;
   state.inventoryLogs.unshift({ id: Date.now(), type: 'sale', delta: `-${count}`, label: `Order #${order.id} (${order.method})`, time: 'Just now' });
   return true;
 }
 
-// Step 3: the order is paid. Keys are not created until an admin sends them.
+// Step 3: the order is paid and its keys are set aside. The customer can't see them until staff send them.
 function markPaid(order, reference) {
   Object.assign(order, { status: 'Processing', paymentRef: reference, paidAt: timeNow() });
   delete order.paymentNote;
   reserveStock(order);
-  state.notifications.unshift(`Order #${order.id} paid via ${order.method} (${cash(order.amount)}). Waiting for the key to be sent.`);
+  notify('orders', `Order #${order.id} paid via ${order.method} (${cash(order.amount)}). Check the payment and send the key.`);
+  notify('customer', `Payment received for order #${order.id}. The store will send your key soon.`);
   saveState();
   if (view === 'payment' && payingId === order.id) {
     lastOrder = order.id;
@@ -1634,19 +1954,24 @@ function markPaid(order, reference) {
   }
 }
 
-// Step 4: an admin has checked the payment. This is the only place keys are issued.
-// shortcut: the admin check runs in this browser; real sales need server.js to enforce it.
+// Step 4: staff have checked the payment. This is the only place a customer is given keys.
+// shortcut: the permission check runs in this browser; real sales need server.js to enforce it.
 function sendKey(id) {
   const order = findOrder(id);
-  if (state.role !== 'Admin' || order?.status !== 'Processing' || !order.paymentRef) return false;
+  if (!can('orders') || order?.status !== 'Processing' || !order.paymentRef) return false;
   if (!reserveStock(order)) {
     toast(`Not enough keys for ${shortItem(order).title}. Restock it in Inventory first.`, true);
     return false;
   }
-  order.keys = order.items.flatMap((i) => Array.from({ length: i.qty }, () => ({ title: i.title, launcher: i.launcher, code: genKey(i.title) })));
+  order.keys = state.keys.filter((k) => k.orderId === id).map((k) => {
+    const { title, launcher } = order.items.find((i) => i.gameId === k.gameId);
+    return { title, launcher, code: k.code };
+  });
   order.status = 'Completed';
+  order.newKey = true; // until the customer opens it
   const what = order.keys.length === 1 ? 'key' : 'keys';
-  state.notifications.unshift(`Order #${id}: ${what} sent.`);
+  notify('orders', `Order #${id}: ${what} sent to ${buyerName(order)}.`);
+  notify('customer', `Order #${id}: ${what} ready in Orders.`);
   saveState();
   render();
   toast(`Order #${id} completed. The customer can now see the ${what}.`);
@@ -1677,8 +2002,14 @@ setInterval(async () => {
 // Keep a customer tab and an admin tab in step.
 window.addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY || !e.newValue) return;
+  const known = new Set(newKeyOrders().map((o) => o.id));
   state = loadState();
+  const arrived = newKeyOrders().filter((o) => !known.has(o.id));
+  // The payment page shows the keys itself, so that order doesn't need opening.
+  const shown = view === 'success' && arrived.find((o) => o.id === lastOrder);
+  if (shown) { delete shown.newKey; saveState(); }
   refresh();
+  if (arrived.length) toast(`${keyReadyText(arrived[0])}${shown ? '' : '. See Orders for details'}.`);
 });
 
 /* ---------------- Wire Events ---------------- */
@@ -1700,8 +2031,11 @@ function wire() {
     const user = $('#login-user');
     const pass = $('#login-pass');
     const err = $('#login-error');
-    if (user.value.trim().toLowerCase() === DEMO_ADMIN.username && pass.value === DEMO_ADMIN.password) return login();
-    err.textContent = user.value.trim() && pass.value ? 'Wrong username or password.' : 'Enter your username and password.';
+    const name = user.value.trim().toLowerCase().replace(/@gamehub\.io$/, '');
+    if (name === DEMO_ADMIN.username && pass.value === DEMO_ADMIN.password) return login('owner');
+    const employee = state.employees.find((x) => x.password && x.password === pass.value && x.email.toLowerCase().replace(/@gamehub\.io$/, '') === name);
+    if (employee?.status === 'Active') return login(employee.id);
+    err.textContent = employee ? 'This account is deactivated. Ask an admin to activate it.' : name && pass.value ? 'Wrong username or password.' : 'Enter your username and password.';
     err.hidden = false;
     pass.value = '';
     (user.value.trim() ? pass : user).focus();
@@ -1729,7 +2063,7 @@ function wire() {
   $('#search-form').onsubmit = (e) => { e.preventDefault(); $('#catalog')?.scrollIntoView({ behavior: 'smooth' }); };
 
   $('#notif-btn').onclick = () => { showNotifs = !showNotifs; render(); };
-  $('#clear-notifs')?.addEventListener('click', () => { state.notifications = []; saveState(); render(); });
+  $('#clear-notifs')?.addEventListener('click', () => { state.notifications = state.notifications.filter((n) => !seesNotice(n)); saveState(); render(); });
 
   // Screen 1 Storefront
   const sortSel = $('#sort-select');
@@ -1763,6 +2097,19 @@ function wire() {
   const clearAllFilters = () => { selectedGenres = []; selectedPlatforms = []; selectedTags = []; searchQ = ''; onlyWishlist = false; render(); };
   $('#reset-filters')?.addEventListener('click', clearAllFilters);
   $('#clear-empty-filters')?.addEventListener('click', clearAllFilters);
+  $$('[data-page]').forEach((b) => {
+    const step = { prev: -1, next: 1 }[b.dataset.page];
+    b.onclick = () => goToPage(step ? listPage + step : Number(b.dataset.page));
+  });
+  const pager = $('.pagination');
+  if (pager) {
+    pager.onkeydown = (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // Alt+Left is the browser's Back
+      e.preventDefault();
+      goToPage(listPage + step, true);
+    };
+  }
   $$('[data-view-mode]').forEach((b) => {
     b.onclick = () => {
       setViewMode(b.dataset.viewMode);
@@ -1780,7 +2127,7 @@ function wire() {
   $('#toggle-tags-more')?.addEventListener('click', () => { showAllTags = !showAllTags; render(); });
   $$('[data-wish]').forEach((b) => { b.onclick = () => toggleWish(b.dataset.wish); });
   $$('[data-detail]').forEach((b) => { b.onclick = () => openGameDetailModal(b.dataset.detail); });
-  $$('[data-add]').forEach((b) => { b.onclick = () => addToCart(b.dataset.add); });
+  $$('[data-add]').forEach((b) => { b.onclick = () => addToCart(b.dataset.add, artFor(b)); });
 
   // Screen 3 Cart
   $$('[data-step]').forEach((b) => {
@@ -1812,7 +2159,16 @@ function wire() {
       else render();
     };
   });
-  $('#place-order')?.addEventListener('click', () => placeOrder(payMethod));
+  const buyerForm = $('#buyer-form');
+  if (buyerForm) {
+    buyerForm.oninput = () => { state.buyer = formValues(buyerForm); }; // survives changing the payment method
+    buyerForm.onsubmit = (e) => {
+      e.preventDefault();
+      state.buyer = formValues(buyerForm);
+      if (!state.buyer.name) return formError(buyerForm, 'Enter your name.');
+      placeOrder(payMethod, state.buyer);
+    };
+  }
   $$('[data-pay-order]').forEach((b) => { b.onclick = () => openPayment(b.dataset.payOrder); });
   $('#cancel-pay')?.addEventListener('click', () => cancelPayment(payingId));
   $('#new-qr')?.addEventListener('click', () => startQr(payingId));
@@ -1836,20 +2192,7 @@ function wire() {
   });
 
   // Screen 5 Copy Keys
-  $$('[data-copy]').forEach((b) => {
-    b.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(b.dataset.copy);
-      } catch {
-        return toast('Copy failed — select the key and copy it manually.', true);
-      }
-      const label = b.dataset.copyLabel || 'Copy';
-      b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copied';
-      toast('Copied to clipboard');
-      setTimeout(() => { b.innerHTML = `<i class="fa-regular fa-copy" aria-hidden="true"></i> ${label}`; }, 2000);
-    };
-  });
-
+  wireCopy(document);
   // Screen 6 Employees
   const es = $('#emp-search');
   if (es) {
@@ -1860,25 +2203,8 @@ function wire() {
       if (inp) { inp.focus(); inp.setSelectionRange(empSearch.length, empSearch.length); }
     };
   }
-  $('#add-emp-btn')?.addEventListener('click', () => {
-    const box = openModal('Add Employee', `
-      <form id="emp-form">
-        <div class="field"><label>Name</label><input name="name" required placeholder="Full name"></div>
-        <div class="field"><label>Email</label><input name="email" type="email" required placeholder="name@gamehub.io"></div>
-        <div class="field"><label>Role</label><select name="role"><option>Admin</option><option selected>Manager</option><option>Moderator</option></select></div>
-        <button class="btn btn-primary" style="width:100%">Create Employee</button>
-      </form>
-    `);
-    $('#emp-form', box).onsubmit = (e) => {
-      e.preventDefault();
-      const fd = Object.fromEntries(new FormData(e.target));
-      state.employees.push({ id: Date.now(), ...fd, status: 'Active' });
-      saveState();
-      box.remove();
-      toast('Employee added');
-      render();
-    };
-  });
+  $('#add-emp-btn')?.addEventListener('click', () => openEmployeeModal());
+  $$('[data-edit-emp]').forEach((b) => { b.onclick = () => openEmployeeModal(Number(b.dataset.editEmp)); });
   $$('[data-toggle-emp]').forEach((b) => {
     b.onclick = () => {
       const emp = state.employees.find((x) => x.id === Number(b.dataset.toggleEmp));
@@ -1909,6 +2235,7 @@ function wire() {
       const game = state.games.find((x) => x.id === Number(b.dataset.delGame));
       if (!game || !confirm(`Delete ${game.title} from the catalog? This cannot be undone.`)) return;
       state.games = state.games.filter((x) => x.id !== game.id);
+      state.keys = state.keys.filter((k) => k.gameId !== game.id || k.orderId); // sold keys stay on record
       delete state.cart[game.id];
       saveState();
       toast('Game deleted');
@@ -1916,31 +2243,67 @@ function wire() {
     };
   });
 
-  // Screen 8 Inventory
-  $('#restock-btn')?.addEventListener('click', () => {
-    const box = openModal('Restock Keys', `
-      <form id="restock-form">
-        <div class="field"><label>Game</label><select name="gameId">${state.games.map((g) => `<option value="${g.id}">${esc(g.title)} (${g.stock})</option>`).join('')}</select></div>
-        <div class="field"><label>Quantity to Add</label><input name="qty" type="number" min="1" value="25" required></div>
-        <button class="btn btn-primary" style="width:100%">Confirm Restock</button>
-      </form>
-    `);
-    $('#restock-form', box).onsubmit = (e) => {
-      e.preventDefault();
-      const fd = Object.fromEntries(new FormData(e.target));
-      const g = state.games.find((x) => x.id === Number(fd.gameId));
-      const q = Number(fd.qty || 0);
-      if (g && q > 0) {
-        g.stock += q;
-        state.inventoryLogs.unshift({ id: Date.now(), type: 'restock', delta: `+${q}`, label: `Restocked ${g.title}`, time: 'Just now' });
-        saveState();
-      }
-      box.remove();
-      toast('Inventory restocked');
+  $$('[data-list-edit]').forEach((b) => { b.onclick = () => openListModal(b.dataset.listEdit, Number(b.dataset.id)); });
+  $$('[data-list-del]').forEach((b) => {
+    b.onclick = () => {
+      const kind = b.dataset.listDel;
+      const { one, prop } = CATALOG_LISTS[kind];
+      const item = state[kind].find((x) => x.id === Number(b.dataset.id));
+      const used = state.games.filter((g) => g[prop] === item.name).length;
+      if (used) return toast(`${item.name} still has ${used} game${used === 1 ? '' : 's'}. Move them to another ${one} first.`, true);
+      if (state[kind].length === 1) return toast(`The store needs at least one ${one}.`, true);
+      if (!confirm(`Remove the ${one} ${item.name}?`)) return;
+      state[kind] = state[kind].filter((x) => x !== item);
+      clearCatalogFilters();
+      saveState();
+      toast(`${item.name} removed`);
       render();
     };
   });
 
+  // Screen 8 Inventory
+  const ks = $('#key-search');
+  if (ks) {
+    ks.oninput = () => {
+      keySearch = ks.value;
+      renderMain();
+      const inp = $('#key-search');
+      inp.focus();
+      inp.setSelectionRange(keySearch.length, keySearch.length);
+    };
+  }
+  $$('[data-edit-supplier]').forEach((b) => { b.onclick = () => openSupplierModal(Number(b.dataset.editSupplier)); });
+  $$('[data-del-supplier]').forEach((b) => {
+    b.onclick = () => {
+      const s = state.suppliers.find((x) => x.id === Number(b.dataset.delSupplier));
+      const used = state.keys.filter((k) => k.supplierId === s.id).length;
+      if (used) return toast(`${s.name} supplied ${used} keys on record, so it can't be removed.`, true);
+      if (!confirm(`Remove the supplier ${s.name}?`)) return;
+      state.suppliers = state.suppliers.filter((x) => x !== s);
+      saveState();
+      toast('Supplier removed');
+      render();
+    };
+  });
+  $('#restock-btn')?.addEventListener('click', () => {
+    if (!state.suppliers.length) return toast('Add a supplier first.', true);
+    if (!state.games.length) return toast('Add a game first.', true);
+    formModal('Restock Keys', `
+      ${choice('Game', 'gameId', state.games.map((g) => [g.id, `${g.title} (${g.platform}, ${g.stock} in stock)`]))}
+      ${choice('Supplier', 'supplierId', state.suppliers.map((s) => [s.id, s.name]))}
+      ${field('Quantity to add', 'qty', 25, 'type="number" min="1" max="500" step="1" required')}
+    `, 'Confirm restock', (v) => {
+      const g = state.games.find((x) => x.id === Number(v.gameId));
+      const supplierId = Number(v.supplierId);
+      const qty = Number(v.qty);
+      if (!g || !state.suppliers.some((s) => s.id === supplierId)) return 'That game or supplier was just removed. Close this and try again.';
+      if (!Number.isInteger(qty) || qty < 1 || qty > 500) return 'Enter a whole number from 1 to 500.';
+      makeKeys(state, g, qty, supplierId);
+      g.stock += qty;
+      state.inventoryLogs.unshift({ id: Date.now(), type: 'restock', delta: `+${qty}`, label: `${g.title} · ${supplierName(supplierId)}`, time: timeNow() });
+      toast(`${g.title} now has ${g.stock} keys`);
+    });
+  });
   // Screen 9 Orders
   $$('[data-order-tab]').forEach((b) => { b.onclick = () => { orderStatusTab = b.dataset.orderTab; render(); }; });
   const omf = $('#order-method-filter');
@@ -1949,12 +2312,14 @@ function wire() {
     b.onclick = () => {
       const o = findOrder(b.dataset.viewOrder);
       if (!canSee(o)) return;
-      const toSend = state.role === 'Admin' && o.status === 'Processing';
+      if (newKeyOrders().includes(o)) { delete o.newKey; saveState(); render(); }
+      const toSend = can('orders') && o.status === 'Processing';
       const box = openModal(`Order #${o.id}`, `
         <ul class="plain-list" style="margin-bottom:16px">
           ${[
     ['Status', statusLabel(o.status)],
-    ['Customer', o.customer],
+    ['Customer', buyerName(o)],
+    ...(o.buyer ? [['Email', o.buyer.email]] : []),
     ['Ordered', o.date],
     ['Items', o.items.map((i) => `${i.title} × ${i.qty}`).join(', ')],
     ['Amount', cash(o.amount)],
@@ -1964,13 +2329,18 @@ function wire() {
         </ul>
         ${o.status === 'Completed' ? o.keys.map((k) => `
           <div class="key-item">
-            <div><b>${esc(k.title)}</b><div class="muted" style="font-size:12px">${esc(k.launcher)} Key</div></div>
-            <span class="key-code">${esc(k.code)}</span>
+            <div>
+              <b>${esc(k.title)}</b>
+              <div class="muted" style="font-size:12px">${esc(k.launcher)} key${can('orders') ? ` · from ${esc(supplierName(state.keys.find((x) => x.code === k.code)?.supplierId))}` : ''}</div>
+              <div style="margin-top:6px"><span class="key-code">${esc(k.code)}</span></div>
+            </div>
+            <button type="button" class="btn btn-sm" data-copy="${esc(k.code)}" data-copy-label="Copy" aria-label="Copy key for ${esc(k.title)}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy</button>
           </div>
-        `).join('')
+        `).join('') + redeemHelp(o.keys)
     : toSend ? '<button type="button" class="btn btn-primary btn-lg btn-block" id="send-key"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send key to customer</button>'
       : `<p class="muted">${o.status === 'Pending' ? 'Not paid yet. A key can only be sent after payment.' : AWAITING_KEY}</p>`}
       `);
+      wireCopy(box);
       if (toSend) $('#send-key', box).onclick = () => { if (sendKey(o.id)) box.remove(); };
     };
   });
@@ -1986,57 +2356,163 @@ function wire() {
   });
 }
 
-function openEditGameModal(g = null) {
-  const box = openModal(g ? `Edit ${g.title}` : 'Add Game', `
-    <form id="game-form">
-      <div class="field"><label>Title</label><input name="title" required value="${esc(g?.title || '')}"></div>
-      <div class="formgrid">
-        <div class="field"><label>Price ($)</label><input name="price" type="number" step="0.01" required value="${g?.price ?? 49.99}"></div>
-        <div class="field"><label>Genre</label><select name="genre">${['Action', 'RPG', 'FPS', 'Horror', 'Fighting', 'Strategy'].map((x) => `<option ${g?.genre === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-      </div>
-      <div class="formgrid">
-        <div class="field"><label>Platform</label><select name="platform">${['PC', 'PlayStation', 'Xbox', 'Nintendo'].map((x) => `<option ${g?.platform === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-        <div class="field"><label>Launcher</label><input name="launcher" required value="${esc(g?.launcher || 'Steam')}"></div>
-      </div>
-      <div class="field"><label>Cover Image URL</label><input name="image" required value="${esc(g?.image || 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg')}"></div>
-      <button class="btn btn-primary" style="width:100%">Save Game</button>
-    </form>
-  `);
-  $('#game-form', box).onsubmit = (e) => {
-    e.preventDefault();
-    const fd = Object.fromEntries(new FormData(e.target));
-    if (g) {
-      g = state.games.find((x) => x.id === g.id) || g; // another tab may have refreshed the state
-      Object.assign(g, { ...fd, price: Number(fd.price) });
-      if (!g.specs?.minimum || Object.keys(g.specs.minimum).length === 0) { delete g.specs; Object.assign(g, withReqs(g)); }
-    } else {
-      state.games.unshift({
-        id: Date.now(),
-        ...fd,
-        price: Number(fd.price),
-        rating: 4.8,
-        stock: 20,
-        salesCount: 0,
-        description: 'Newly added AAA digital title.',
-      });
-      state.games[0] = withReqs(state.games[0]); // real specs when the cover is a known Steam app
-    }
-    saveState();
-    box.remove();
-    toast('Catalog updated');
-    render();
-  };
+function wireCopy(root) {
+  $$('[data-copy]', root).forEach((b) => {
+    b.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+      } catch {
+        return toast('Copy failed — select the key and copy it manually.', true);
+      }
+      b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copied';
+      toast('Copied to clipboard');
+      setTimeout(() => { b.innerHTML = `<i class="fa-regular fa-copy" aria-hidden="true"></i> ${b.dataset.copyLabel}`; }, 2000);
+    };
+  });
 }
 
-function login() {
-  sessionStorage.setItem(ADMIN_SESSION, '1');
-  state.role = 'Admin';
+function openEmployeeModal(id) {
+  const old = state.employees.find((e) => e.id === id);
+  const role = old?.role || 'Manager';
+  const granted = old?.permissions || ROLE_PERMS[role];
+  const box = formModal(old ? `Edit ${old.name}` : 'Add Employee', `
+    ${field('Name', 'name', old?.name, 'required maxlength="60"')}
+    ${field('Email (used to log in)', 'email', old?.email, 'type="email" required maxlength="100" placeholder="name@gamehub.io"')}
+    ${choice('Role', 'role', Object.keys(ROLE_PERMS).map((r) => [r, r]), role)}
+    <fieldset style="border:0;padding:0;margin:0 0 14px">
+      <legend class="filter-title">Permissions</legend>
+      ${Object.entries(PERMISSIONS).map(([p, label]) => `<label class="check-row"><input type="checkbox" name="perm-${p}" ${granted.includes(p) ? 'checked' : ''}><span>${label}</span></label>`).join('')}
+      <p class="muted" style="font-size:12px">Admins can do everything, including managing employees.</p>
+    </fieldset>
+    ${field('Demo password (give this to the employee)', 'password', old?.password || newPassword(), 'readonly')}
+  `, old ? 'Save changes' : 'Create employee', (v) => {
+    if (!v.name) return 'Enter a name.';
+    if (state.employees.some((e) => e.id !== id && sameText(e.email, v.email))) return 'Another employee already uses this email.';
+    const data = {
+      name: v.name,
+      email: v.email,
+      role: v.role,
+      permissions: v.role === 'Admin' ? ROLE_PERMS.Admin : Object.keys(PERMISSIONS).filter((p) => v[`perm-${p}`]),
+      password: v.password,
+    };
+    const employee = state.employees.find((e) => e.id === id);
+    if (old && !employee) return 'This employee was just removed.';
+    if (employee) Object.assign(employee, data);
+    else state.employees.push({ id: Date.now(), ...data, status: 'Active' });
+    toast(old ? 'Employee updated' : 'Employee added');
+  });
+  // Picking a role fills in its usual permissions; an admin's can't be reduced.
+  const select = $('#f-role', box);
+  const sync = (preset) => Object.keys(PERMISSIONS).forEach((p) => {
+    const check = $(`[name="perm-${p}"]`, box);
+    if (preset) check.checked = ROLE_PERMS[select.value].includes(p);
+    check.disabled = select.value === 'Admin';
+  });
+  select.onchange = () => sync(true);
+  sync(false);
+}
+
+// A renamed or removed category or platform must not stay behind as an invisible filter.
+function clearCatalogFilters() {
+  selectedGenres = [];
+  selectedPlatforms = [];
+  selectedTags = [];
+  adminPlatFilter = 'All Games';
+}
+
+function openListModal(kind, id) {
+  const { one, prop } = CATALOG_LISTS[kind];
+  const old = state[kind].find((x) => x.id === id);
+  formModal(old ? `Edit ${old.name}` : `Add ${one}`, `
+    ${field('Name', 'name', old?.name, 'required maxlength="30"')}
+    ${kind === 'categories' ? field('Description (optional)', 'description', old?.description, 'maxlength="120"') : ''}
+  `, 'Save', (v) => {
+    if (!v.name) return 'Enter a name.';
+    if (state[kind].some((x) => x.id !== id && sameText(x.name, v.name))) return `There is already a ${one} with this name.`;
+    const item = state[kind].find((x) => x.id === id);
+    if (old && !item) return `This ${one} was just removed.`;
+    if (item) {
+      state.games.filter((g) => g[prop] === item.name).forEach((g) => { g[prop] = v.name; });
+      Object.assign(item, v);
+      clearCatalogFilters();
+    } else state[kind].push({ id: Date.now(), ...v });
+    toast(`${v.name} saved`);
+  });
+}
+
+function openSupplierModal(id) {
+  const old = state.suppliers.find((s) => s.id === id);
+  formModal(old ? `Edit ${old.name}` : 'Add supplier', `
+    ${field('Name', 'name', old?.name, 'required maxlength="60"')}
+    ${field('Email', 'email', old?.email, 'type="email" required maxlength="100"')}
+    ${field('Phone (optional)', 'phone', old?.phone, 'type="tel" maxlength="20" pattern="[0-9 +\\(\\)\\-]*" title="Use digits, spaces, +, - and brackets"')}
+  `, 'Save', (v) => {
+    if (!v.name) return 'Enter a name.';
+    if (state.suppliers.some((s) => s.id !== id && sameText(s.name, v.name))) return 'There is already a supplier with this name.';
+    const supplier = state.suppliers.find((s) => s.id === id);
+    if (old && !supplier) return 'This supplier was just removed.';
+    if (supplier) Object.assign(supplier, v);
+    else state.suppliers.push({ id: Date.now(), ...v });
+    toast('Supplier saved');
+  });
+}
+
+function openEditGameModal(old = null) {
+  const specInputs = (tier, label) => `
+    <div>
+      <h4 class="detail-sub">${label}</h4>
+      ${SPEC_FIELDS.map(([k, name]) => field(name, `${tier}-${k}`, old?.specs?.[tier]?.[k], 'maxlength="200"')).join('')}
+    </div>`;
+  formModal(old ? `Edit ${old.title}` : 'Add Game', `
+    ${field('Title', 'title', old?.title, 'required maxlength="100"')}
+    <div class="field"><label for="f-description">Description</label><textarea id="f-description" name="description" required maxlength="400" rows="3">${esc(old?.description || '')}</textarea></div>
+    <div class="formgrid">
+      ${field('Price ($)', 'price', old?.price ?? 49.99, 'type="number" min="1" max="1000" step="0.01" required')}
+      ${field('Discount (%)', 'discount', old?.discount ?? 0, 'type="number" min="0" max="90" step="1" required')}
+      ${choice('Category', 'genre', genres().map((x) => [x, x]), old?.genre)}
+      ${choice('Platform', 'platform', platforms().map((x) => [x, x]), old?.platform)}
+      ${field('Redeemed on (launcher or store)', 'launcher', old?.launcher || 'Steam', 'required maxlength="40"')}
+      ${field('Cover image link (optional)', 'image', old?.image, 'type="url" pattern="https?://.+" placeholder="https://…"')}
+    </div>
+    <details style="margin-bottom:14px">
+      <summary>System requirements (optional)</summary>
+      <div class="formgrid">${specInputs('minimum', 'Minimum')}${specInputs('recommended', 'Recommended')}</div>
+    </details>
+  `, 'Save game', (v) => {
+    const price = Number(v.price);
+    const discount = Number(v.discount);
+    if (!v.title) return 'Enter a title.';
+    if (!v.description) return 'Enter a description.';
+    if (!v.launcher) return 'Enter where the key is redeemed.';
+    if (!(price >= 1 && price <= 1000)) return 'Enter a price from $1 to $1000.';
+    if (!Number.isInteger(discount) || discount < 0 || discount > 90) return 'Enter a whole discount from 0 to 90.';
+    if (!genres().includes(v.genre) || !platforms().includes(v.platform)) return 'That category or platform was just changed. Close this and try again.';
+    if (state.games.some((g) => g.id !== old?.id && g.platform === v.platform && sameText(g.title, v.title))) return `${v.title} is already listed for ${v.platform}.`;
+    const tier = (t) => Object.fromEntries(SPEC_FIELDS.map(([k]) => [k, v[`${t}-${k}`]]).filter(([, x]) => x));
+    const [minimum, recommended] = [tier('minimum'), tier('recommended')];
+    const hasRec = Object.keys(recommended).length > 0;
+    const data = {
+      title: v.title, description: v.description, price, discount, genre: v.genre, platform: v.platform, launcher: v.launcher,
+      image: v.image || fallbackImg(v.title),
+      // Left empty, withReqs fills in the published requirements when the cover is a known Steam game.
+      specs: hasRec || Object.keys(minimum).length ? { minimum, recommended: hasRec ? recommended : null } : undefined,
+    };
+    const game = state.games.find((g) => g.id === old?.id);
+    if (old && !game) return 'This game was just deleted.';
+    if (game) Object.assign(game, withReqs({ ...game, ...data }));
+    else state.games.unshift(withReqs({ id: Date.now(), ...data, rating: 4.8, stock: 0, salesCount: 0 }));
+    toast(old ? 'Game updated' : 'Game added. Restock it in Inventory to start selling.');
+  }, true);
+}
+
+function login(id) {
+  sessionStorage.setItem(ADMIN_SESSION, id);
+  state.role = sessionRole(state.employees);
   saveState();
-  view = 'reports';
+  view = roleTabs()[1] || 'storefront';
   render();
-  toast('Logged in as Admin');
+  toast(`Logged in as ${me().name}`);
 }
-
 function logout() {
   sessionStorage.removeItem(ADMIN_SESSION);
   state.role = 'Customer';
