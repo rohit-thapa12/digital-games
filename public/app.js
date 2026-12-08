@@ -492,7 +492,7 @@ function render() {
             </button>
             <div class="menu menu-start" id="browse-menu" role="menu" aria-labelledby="browse-btn">
               <div class="menu-heading" role="presentation">Genres</div>
-              ${genres().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-genre="${esc(x)}"><i class="fa-solid ${genreIcon(x)}" aria-hidden="true"></i>${esc(x)}</button>`).join('')}
+              ${genres().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-genre="${esc(x)}">${genreIcon(x)}${esc(x)}</button>`).join('')}
               <div class="menu-sep" role="separator"></div>
               <div class="menu-heading" role="presentation">Platforms</div>
               ${platforms().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-plat="${esc(x)}">${platIcon(x)}${esc(x)}</button>`).join('')}
@@ -647,8 +647,21 @@ function winterCountdownText() {
 
 const genres = () => state.categories.map((c) => c.name);
 const platforms = () => state.platforms.map((p) => p.name);
-const GENRE_ICONS = { Action: 'fa-bolt', RPG: 'fa-dragon', FPS: 'fa-crosshairs', Horror: 'fa-skull', Fighting: 'fa-hand-fist', Strategy: 'fa-chess-knight' };
-const genreIcon = (name) => GENRE_ICONS[name] || 'fa-tag';
+// Outline icons on a 24px grid: [tinted shape, detail lines]. Genres added by staff get the tag.
+// Flame, swords, crosshair, skull and tag are from Lucide (lucide.dev), ISC License, Copyright (c) Lucide Contributors.
+const GENRE_ICONS = {
+  Action: ['M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z', ''],
+  RPG: ['M14.5 17.5 3 6V3h3l11.5 11.5M14.5 6.5 18 3h3v3l-3.5 3.5', 'm13 19 6-6M16 16l4 4M19 21l2-2M5 14l4 4M7 17l-3 3M3 19l2 2'],
+  FPS: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M22 12h-5M7 12H2M12 7V2M12 22v-5M12 12h.01'],
+  Horror: ['M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z', 'm12.5 17-.5-1-.5 1zM9 11.5v1M15 11.5v1'],
+  Fighting: ['M7 16.5C5 14.8 4 12.4 4 9.5A6.5 6.5 0 0 1 10.5 3H14a6 6 0 0 1 6 6v1.5c0 2.4-.9 4.4-2.5 6z', 'M7 16.5V20a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1v-3.5M4.2 8H12a2.25 2.25 0 0 1 0 4.5H9.5'],
+  Strategy: ['M6 3v4.5L9 10l-1 7h8l-1-7 3-2.5V3z', 'M8 17h8l2 4H6zM10 3v2.5M14 3v2.5'],
+};
+const TAG_ICON = ['M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z', 'M7.5 7.5h.01'];
+const genreIcon = (name) => {
+  const [shape, lines] = Object.hasOwn(GENRE_ICONS, name) ? GENRE_ICONS[name] : TAG_ICON;
+  return `<svg class="genre-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="tint" d="${shape}"/><path d="${lines}"/></svg>`;
+};
 // Font Awesome has no free Nintendo logo, so Nintendo and platforms added by staff get a gamepad.
 const PLATFORM_ICONS = { PC: 'fa-solid fa-desktop', PlayStation: 'fa-brands fa-playstation', Xbox: 'fa-brands fa-xbox', Steam: 'fa-brands fa-steam' };
 const platIcon = (name) => `<i class="${PLATFORM_ICONS[name] || 'fa-solid fa-gamepad'} plat-icon" aria-hidden="true"></i>`;
@@ -726,7 +739,7 @@ function viewHero() {
       <div class="genre-grid">
         ${genres().map((name) => `
           <button type="button" class="genre-tile" data-genre-tile="${esc(name)}">
-            <i class="fa-solid ${genreIcon(name)}" aria-hidden="true"></i>
+            ${genreIcon(name)}
             <span class="genre-name">${esc(name)}</span>
             <span class="genre-count">${state.games.filter((x) => x.genre === name).length} games</span>
           </button>
