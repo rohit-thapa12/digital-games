@@ -105,7 +105,6 @@ const DEFAULT_GAMES = [
   { id: 98, title: "DEATH STRANDING DIRECTOR'S CUT", price: 39.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.3, stock: 16, salesCount: 84, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1850570/header.jpg", description: "Reconnect a fractured America one perilous delivery at a time." },
   { id: 99, title: "Batman: Arkham Knight", price: 19.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.5, stock: 23, salesCount: 121, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/208650/header.jpg", description: "Glide and drive the Batmobile through Gotham in the Arkham saga's finale." },
   { id: 100, title: "Cuphead", price: 19.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.4, stock: 30, salesCount: 73, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg", description: "Tough run-and-gun boss battles drawn like a 1930s cartoon." },
-  { id: 101, title: "Stardew Valley", price: 14.99, discount: 10, genre: "RPG", platform: "PC", launcher: "Steam", rating: 4.8, stock: 20, salesCount: 0, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg", description: "Build a farm, make friends and explore a quiet country valley." },
 ];
 const CATALOG_MAX = Math.max(...DEFAULT_GAMES.map((g) => g.id));
 
@@ -218,6 +217,13 @@ function upgradeState(s) {
     }
     s.inventoryLogs = (s.inventoryLogs || []).filter((l) => l.label !== 'Holiday Flash Bundle Allocation'); // no such sale
     delete s.soldKeysTotal; // now counted from the keys
+  }
+  // Stardew Valley was briefly built in as game 101. Start the next built-in game at 102: saves have already seen 101.
+  if (s.games.some((g) => g.id === 101)) {
+    s.games = s.games.filter((g) => g.id !== 101);
+    s.keys = s.keys.filter((k) => k.gameId !== 101 || k.orderId); // sold keys stay on record
+    delete s.cart?.[101];
+    s.wishlist = s.wishlist?.filter((id) => id !== 101);
   }
   // Every game in stock needs its keys, including built-in games released after this save.
   const available = {};
