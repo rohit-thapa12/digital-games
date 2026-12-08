@@ -36,12 +36,27 @@ GitHub Pages serves static files. The current GameHub page stores its demo state
 
 | Role | Username | Password |
 | --- | --- | --- |
+| Web store admin (**Admin login** on the site) | `rohit` | `admin123!` |
 | Administrator | `rohit` | `test123!` |
 | Employee | `saurav` | `test123!` |
 | Employee (catalog and orders) | `sumit` | `test123!` |
 | Customer | `ashwani` | `test123!` |
 
-These are local demo credentials for the Node API. Do not expose them on a public backend; replace them before deploying `server.js` for shared use. The static GitHub Pages preview does not use these accounts.
+The other accounts are local demo credentials for the Node API. Do not expose them on a public backend; replace them before deploying `server.js` for shared use. The web store uses only the first account; customers shop without one. That login is simulated: it runs in the browser and the password is readable in `public/app.js`, so never reuse a real password there.
+
+## Web store payment demo
+
+1. **Customer:** check out with eSewa or Khalti. The order is saved as **Pending** and a QR code appears, valid for 5 minutes.
+2. **Phone:** scan the code. The GameHub Demo Wallet opens with the order and amount. Enter the demo PIN `1234` and tap **Pay**.
+3. **Store:** the checkout page updates by itself. A paid order becomes **Paid, awaiting key** and its stock is reserved.
+4. **Admin:** log in, open **Orders**, choose **Check payment**, compare the payment reference and amount, then select **Send key to customer**. Only paid orders have this button.
+5. **Customer:** the order is **Completed** and the key is visible in Orders.
+
+To show a failed payment, enter any other PIN, spend more than the wallet's balance, or let the code expire. The wallet starts with $500 and resets when the server restarts. Card payment uses the test numbers shown on the page and follows the same steps 3 to 5.
+
+The phone must reach this computer: run `npm start`, put both on the same Wi-Fi (or connect the laptop to the phone's hotspot), and allow Node.js through Windows Firewall if asked. Guest and campus Wi-Fi often block devices from reaching each other. If the QR code has the wrong address, set `PUBLIC_URL`, for example `http://192.168.1.20:3000`. QR payment does not work on GitHub Pages, which cannot run `server.js`; the test card does.
+
+Orders live in the browser that placed them, so log in as admin in the same browser. A second tab works and both stay in step. Run `npm test` to check the payment rules.
 
 ## Included modules
 
@@ -55,7 +70,7 @@ These are local demo credentials for the Node API. Do not expose them on a publi
 - **Orders and payments:** review customer orders, record pending payments, cancel or refund orders, and track key fulfillment.
 - **Sales and inventory reports:** paid revenue, order counts, key stock, low-stock titles, sales by game, and payment-method totals.
 
-All prices and sample data are illustrative and shown in USD. Checkout is a local demo: it records the selected payment method but does not charge a payment card or connect to a payment processor. Replace demo data and configure a payment provider before accepting real orders.
+All prices and sample data are illustrative and shown in USD. Checkout is a local demo: it records the selected payment method but does not charge a payment card or connect to a payment processor. See [Web store payment demo](#web-store-payment-demo) for how orders are paid and keys are sent. Replace demo data and configure a payment provider before accepting real orders.
 
 ## Design and implementation notes
 
