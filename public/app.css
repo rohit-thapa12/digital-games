@@ -93,11 +93,22 @@ legend { padding: 0; }
 }
 .skip-link:focus { top: 12px; }
 
-.loading {
-  display: grid; place-content: center; justify-items: center; gap: 18px; min-height: 100dvh;
+/* Welcome page: covers the store while it loads, then app.js fades it out when the bar is full. */
+.welcome {
+  position: fixed; inset: 0; z-index: 200; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(60% 50% at 50% 45%, rgba(184, 241, 58, 0.12), transparent), var(--bg);
 }
-.loading .mark { width: 88px; height: 88px; border-radius: 22px; }
-.loading .brand-name { font-size: 32px; }
+.welcome-logo { animation: welcome-in 0.5s var(--ease-out) backwards; }
+.welcome .mark { display: block; width: 112px; height: 112px; border-radius: 28px; }
+.welcome-name { display: flex; margin-top: 22px; font-size: clamp(52px, 15vw, 96px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
+.welcome-name span { animation: welcome-in 0.5s var(--ease-out) calc(0.15s + var(--i) * 45ms) backwards; }
+.welcome-name span:nth-child(n + 5) { color: var(--accent); }
+.welcome-sub { margin-top: 6px; font-size: 16px; font-weight: 500; color: var(--muted); animation: fade 0.4s ease 0.55s backwards; }
+.welcome-bar { width: 180px; height: 4px; margin-top: 30px; border-radius: 99px; overflow: hidden; background: var(--surface-3); }
+.welcome-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; animation: welcome-bar 1.5s var(--ease-in-out) both; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } }
+@keyframes welcome-bar { from { transform: scaleX(0); } }
 
 /* ---------- Buttons & inputs ---------- */
 .btn {
@@ -864,6 +875,6 @@ select.input, .field select { padding-right: 30px; }
   .hero.instant .hero-bg, .hero.instant .hero-slide > * { transition-duration: 0s !important; }
   .game-card .cover-img, .hero-bg, .hero-slide > *, [data-reveal], .menu, .to-top, .magnetic { transform: none !important; }
   .hero-progress, .game-card::before { display: none; }
-  body::before, body::after, .mark, .mark::after { animation: none !important; }
+  body::before, body::after, .mark, .mark::after, .welcome-logo, .welcome-name span, .welcome-sub { animation: none !important; }
   .mark::after { display: none; }
 }
