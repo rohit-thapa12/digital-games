@@ -20,10 +20,14 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <div id="app">
-    <div class="loading" role="status" aria-label="Loading GameHub"><span class="mark"></span><span class="brand-name">GameHub</span></div>
+  <div id="welcome" class="welcome" role="img" aria-label="Welcome to GameHub">
+    <div class="welcome-logo"><span class="mark"></span></div>
+    <div class="welcome-name"><span style="--i:0">G</span><span style="--i:1">a</span><span style="--i:2">m</span><span style="--i:3">e</span><span style="--i:4">H</span><span style="--i:5">u</span><span style="--i:6">b</span></div>
+    <div class="welcome-sub">Digital Key Store</div>
+    <div class="welcome-bar"><span id="welcome-bar"></span></div>
   </div>
-  <noscript><p style="padding:24px;color:#eef1f6;font-family:system-ui">GameHub needs JavaScript enabled to browse and buy games.</p></noscript>
+  <div id="app"></div>
+  <noscript><style>.welcome { display: none; }</style><p style="padding:24px;color:#eef1f6;font-family:system-ui">GameHub needs JavaScript enabled to browse and buy games.</p></noscript>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="specs.js" defer></script>
   <script src="qr.js" defer></script>
