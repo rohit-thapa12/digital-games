@@ -441,7 +441,7 @@ function render() {
     <div class="app-shell">
       <aside class="sidebar" id="sidebar" aria-label="Main navigation">
         <button type="button" class="brand" data-nav="storefront" aria-label="GameHub home">
-          <span class="mark" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></span>
+          <span class="mark" aria-hidden="true"></span>
           <span>
             <span class="brand-name">GameHub</span>
             <span class="brand-sub">Digital Key Store</span>
@@ -2737,6 +2737,13 @@ setInterval(() => {
   const el = document.getElementById('winter-countdown');
   if (el) el.textContent = winterCountdownText();
 }, 1000);
+
+// The logo animates until the page and its images have loaded, then stops at the end of a sweep.
+window.addEventListener('load', () => {
+  document.addEventListener('animationiteration', (e) => {
+    if (e.animationName === 'logo-sweep') document.documentElement.classList.remove('is-loading');
+  });
+});
 
 // Global shortcuts: "/" focuses search, Escape closes the mobile drawer and notifications.
 document.addEventListener('keydown', (e) => {
