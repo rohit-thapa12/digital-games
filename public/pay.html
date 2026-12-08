@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GameHub Demo Wallet</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #0b0d12; color: #eef1f6; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(380px, 100%); background: #141821; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; padding: 24px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { margin: 0 0 16px; color: #a3abbd; font-size: 14px; }
+    dl { margin: 0 0 20px; }
+    dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+    dt { color: #a3abbd; }
+    dd { margin: 0; font-weight: 600; text-align: right; }
+    #amount { font-size: 22px; color: #b8f13a; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    input { width: 100%; height: 52px; text-align: center; font-size: 24px; letter-spacing: .4em; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: #0e1117; color: inherit; }
+    button { width: 100%; height: 52px; margin-top: 14px; border: 0; border-radius: 10px; background: #b8f13a; color: #11160a; font: 700 16px system-ui, sans-serif; }
+    button:disabled { opacity: .5; }
+    :focus-visible { outline: 2px solid #b8f13a; outline-offset: 2px; }
+    #error { color: #ffb4b4; margin: 10px 0 0; }
+    #icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; margin-bottom: 14px; background: #ff5c5c; color: #fff; }
+    #icon.ok { background: #b8f13a; color: #11160a; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="loading"><p style="margin:0">Loading payment…</p></section>
+
+    <form id="form" hidden novalidate>
+      <h1>GameHub Demo Wallet</h1>
+      <p>Simulated payment. No real money moves. Never enter a real PIN.</p>
+      <dl>
+        <div><dt>Pay to</dt><dd>GameHub</dd></div>
+        <div><dt>Order</dt><dd id="order"></dd></div>
+        <div><dt>Method</dt><dd id="method"></dd></div>
+        <div><dt>Wallet balance</dt><dd id="balance"></dd></div>
+        <div><dt>Amount</dt><dd id="amount"></dd></div>
+      </dl>
+      <label for="pin">Demo wallet PIN</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="error">
+      <p id="error" role="alert" hidden></p>
+      <button id="pay">Pay</button>
+    </form>
+
+    <section id="result" role="status" hidden>
+      <div id="icon" aria-hidden="true"></div>
+      <h1 id="title"></h1>
+      <p id="message" style="margin:0"></p>
+    </section>
+  </main>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const money = (n) => '$' + Number(n).toFixed(2);
+    const api = 'api/demo-pay/' + encodeURIComponent(location.hash.slice(1));
+
+    function show(id) { ['loading', 'form', 'result'].forEach((x) => { el(x).hidden = x !== id; }); }
+    function finish(ok, title, message) {
+      el('icon').textContent = ok ? '✓' : '!';
+      el('icon').className = ok ? 'ok' : '';
+      el('title').textContent = title;
+      el('message').textContent = message;
+      show('result');
+    }
+    function showPayment(p) {
+      if (p.status === 'paid') return finish(true, 'Payment sent', `${money(p.amount)} paid for ${p.orderId}. Reference ${p.reference}. You can go back to the store.`);
+      if (p.status === 'failed') return finish(false, 'Payment failed', `${p.reason} No money was taken. Get a new QR code in the store to try again.`);
+      if (p.status !== 'waiting') return finish(false, 'QR code no longer valid', 'It expired or was cancelled. Get a new one in the store.');
+      el('order').textContent = p.orderId;
+      el('method').textContent = `${p.method} (demo)`;
+      el('balance').textContent = money(p.balance);
+      el('amount').textContent = money(p.amount);
+      el('pay').textContent = `Pay ${money(p.amount)}`;
+      show('form');
+    }
+    async function call(path, body) {
+      const res = await fetch(api + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      if (res.status === 404) return { status: 'expired' };
+      if (!res.ok) throw new Error();
+      return res.json();
+    }
+
+    el('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fail = (msg) => { el('error').textContent = msg; el('error').hidden = false; el('pin').focus(); };
+      if (!/^\d{4}$/.test(el('pin').value)) return fail('Enter the 4-digit PIN.');
+      el('pay').disabled = true;
+      try { showPayment(await call('/pay', { pin: el('pin').value })); }
+      catch { fail('Could not reach the store. Check your connection and try again.'); }
+      el('pay').disabled = false;
+    });
+
+    call('').then(showPayment).catch(() => finish(false, 'Could not load this payment', 'Check that this phone is on the same network as the store, then scan again.'));
+    addEventListener('hashchange', () => location.reload());
+  </script>
+</body>
+</html>
