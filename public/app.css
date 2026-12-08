@@ -310,6 +310,7 @@ select.input, .field select { padding-right: 30px; }
 .hero-desc { color: #c4cad6; font-size: 15px; margin-bottom: 14px; max-width: 46ch; }
 .hero-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-bottom: 22px; }
 .hero-meta i { color: var(--warn); }
+.plat-icon, .hero-meta .plat-icon { width: 1.25em; text-align: center; color: inherit; }
 .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .hero-actions .price { margin-right: 6px; }
 
@@ -595,8 +596,9 @@ select.input, .field select { padding-right: 30px; }
 .detail-sub { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 22px 0 10px; }
 .detail-grid .detail-sub:first-of-type { margin-top: 0; }
 .spec-list { margin: 0; display: grid; gap: 1px; background: var(--line); border-radius: var(--radius-sm); overflow: hidden; }
-.spec-list div { display: grid; grid-template-columns: 84px minmax(0, 1fr); overflow-wrap: anywhere; gap: 10px; padding: 10px 12px; background: var(--bg-2); font-size: 13px; }
+.spec-list div { display: grid; grid-template-columns: 96px minmax(0, 1fr); overflow-wrap: anywhere; gap: 10px; padding: 10px 12px; background: var(--bg-2); font-size: 13px; }
 .spec-list dt { color: var(--faint); }
+.spec-list dt i { width: 16px; margin-right: 8px; text-align: center; color: var(--muted); }
 .spec-list dd { margin: 0; }
 .buy-box { display: grid; gap: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .save-note { font-size: 12.5px; color: var(--accent); }
