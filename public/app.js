@@ -2759,3 +2759,12 @@ document.addEventListener('keydown', (e) => {
 
 render();
 
+// The store is ready behind the welcome page, so it leaves once its bar has filled.
+// Timers back up the animations: a browser that is drawing slowly must not keep the store covered.
+const welcome = document.getElementById('welcome');
+const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+const barFull = document.getElementById('welcome-bar').getAnimations().map((a) => a.finished);
+Promise.race([Promise.all(barFull), wait(1500)]).then(() => {
+  welcome.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'forwards' });
+  return wait(300);
+}).finally(() => welcome.remove());
