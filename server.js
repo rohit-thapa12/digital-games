@@ -1,6 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
@@ -356,6 +357,69 @@ function hasPerm(user, perm) {
   return parsePerms(user.permissions_raw || JSON.stringify(user.permissions || [])).includes(perm);
 }
 
+/* ---------------- Demo wallet: simulated phone payments for the web store's QR checkout ---------------- */
+// shortcut: one shared wallet, kept in memory, and the browser states the amount; real sales need a payment provider and server-side orders.
+const DEMO_PIN = '1234'; // keep in step with the README
+const PAY_TTL = 5 * 60 * 1000;
+const payments = new Map();
+let walletBalance = 500;
+
+// Address a phone can open: localhost only works on this computer, so use its network address instead.
+function phoneOrigin(req) {
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, '');
+  const proto = req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http';
+  const host = req.headers.host || `localhost:${PORT}`;
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host)) return `${proto}://${host}`;
+  const nets = Object.entries(os.networkInterfaces())
+    .filter(([name]) => !/virtual|vethernet|vmware|vbox|wsl|docker|vpn|tailscale/i.test(name))
+    .flatMap(([name, list]) => list.map((n) => ({ ...n, name })))
+    .filter((n) => n.family === 'IPv4' && !n.internal && !n.address.startsWith('169.254.'));
+  const net = nets.find((n) => /wi-?fi|wlan|wireless/i.test(n.name)) || nets[0];
+  return net ? `http://${net.address}:${PORT}` : `http://${host}`;
+}
+
+async function demoPay(req, route, body, send) {
+  const view = (pay) => ({ ...pay, balance: walletBalance });
+
+  if (!route) {
+    if (req.method !== 'POST') return send(405, { error: 'Use POST.' });
+    const b = await body();
+    const amount = Math.round(Number(b.amount) * 100) / 100;
+    if (!/^ORD-\d{1,12}$/.test(b.orderId || '') || !(amount > 0 && amount <= 100000) || !['eSewa', 'Khalti'].includes(b.method)) {
+      return send(400, { error: 'Invalid order, amount or payment method.' });
+    }
+    if (payments.size >= 1000) payments.delete(payments.keys().next().value); // oldest first
+    const token = crypto.randomBytes(12).toString('base64url');
+    const pay = { orderId: b.orderId, amount, method: b.method, status: 'waiting', expiresAt: Date.now() + PAY_TTL };
+    payments.set(token, pay);
+    return send(201, { ...view(pay), token, url: `${phoneOrigin(req)}/pay.html#${token}` });
+  }
+
+  const [token, action] = route.split('/');
+  const pay = payments.get(token);
+  if (!pay) return send(404, { error: 'Payment not found.' });
+  const b = req.method === 'POST' ? await body() : null;
+  if (pay.status === 'waiting' && Date.now() > pay.expiresAt) pay.status = 'expired';
+
+  if (!action && req.method === 'GET') return send(200, view(pay));
+  if (action === 'cancel' && b) {
+    if (pay.status === 'waiting') pay.status = 'cancelled';
+    return send(200, view(pay)); // an already paid result is returned, never lost
+  }
+  if (action === 'pay' && b) {
+    if (pay.status !== 'waiting') return send(200, view(pay)); // each QR code is settled once
+    if (!/^\d{4}$/.test(b.pin || '')) return send(400, { error: 'Enter the 4-digit PIN.' });
+    if (b.pin !== DEMO_PIN) Object.assign(pay, { status: 'failed', reason: 'Wrong PIN.' });
+    else if (pay.amount > walletBalance) Object.assign(pay, { status: 'failed', reason: 'Not enough balance in the wallet.' });
+    else {
+      walletBalance = Math.round((walletBalance - pay.amount) * 100) / 100;
+      Object.assign(pay, { status: 'paid', reference: `DW-${crypto.randomBytes(4).toString('hex').toUpperCase()}` });
+    }
+    return send(200, view(pay));
+  }
+  return send(404, { error: 'API route not found.' });
+}
+
 const server = http.createServer(async (req, res) => {
   const send = (status, obj, headers = {}) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
@@ -404,6 +468,8 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/') && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.headers.origin && req.headers.host && new URL(req.headers.origin).host !== req.headers.host) {
       return send(403, { error: 'Request origin rejected.' });
     }
+
+    if (p === '/api/demo-pay' || p.startsWith('/api/demo-pay/')) return await demoPay(req, p.slice('/api/demo-pay/'.length), body, send);
 
     if (p === '/api/auth/register' && req.method === 'POST') {
       const b = await body();
