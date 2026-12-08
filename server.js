@@ -215,6 +215,8 @@ if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
 
 // Idempotent 50-game catalog seed with Steam CDN cover URLs
 (function seed50Games() {
+  // Only the first start fills the catalog (these games bring the first covers). Later starts must keep what staff changed.
+  if (db.prepare("SELECT 1 FROM games WHERE image_url <> ''").get()) return;
   const ensureCat = db.prepare('INSERT OR IGNORE INTO categories(name,description) VALUES(?,?)');
   [
     ['Action-Adventure', 'Story-driven action and exploration titles'],
@@ -965,6 +967,7 @@ function doAction(a, b, user, send) {
   // US-01: Manage employee accounts and permissions
   if (a === 'users/save') {
     if (user.role !== 'admin') return bad('Admin access required.', 403);
+    if (!b.name?.trim()) return bad('Enter a name.');
     const role = ['admin', 'staff', 'customer'].includes(b.role) ? b.role : 'customer';
     const perms = Array.isArray(b.permissions) ? b.permissions.filter((p) => ALL_PERMS.includes(p)) : [];
     const permJson = JSON.stringify(role === 'admin' ? ALL_PERMS : role === 'staff' ? perms : []);
@@ -973,8 +976,8 @@ function doAction(a, b, user, send) {
       db.prepare('UPDATE users SET name=?,phone=?,role=?,permissions=?,active=? WHERE id=?')
         .run(b.name.trim(), b.phone || '', role, permJson, b.active === false ? 0 : 1, Number(b.id));
     } else {
-      if (!b.name?.trim() || !/^\w{3,24}$/.test(b.username || '') || !/^\S+@\S+\.\S+$/.test(b.email || '') || (b.password || '').length < 8) {
-        return bad('Provide a name, valid unique username/email, and password of at least 8 characters.');
+      if (!/^\w{3,24}$/.test(b.username || '') || !/^\S+@\S+\.\S+$/.test(b.email || '') || (b.password || '').length < 8) {
+        return bad('Provide a valid unique username/email, and password of at least 8 characters.');
       }
       try {
         db.prepare('INSERT INTO users(name,username,email,phone,password_hash,role,permissions) VALUES(?,?,?,?,?,?,?)')
