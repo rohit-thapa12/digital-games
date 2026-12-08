@@ -698,7 +698,7 @@ select.input, .field select { padding-right: 30px; }
   background: var(--accent); opacity: 0; pointer-events: none;
   transform: scaleX(0); transform-origin: left center;
 }
-.hero.is-playing .hero-thumb.active .hero-progress { opacity: 1; animation: hero-progress 6.5s linear forwards; }
+.hero.is-playing .hero-thumb.active .hero-progress { opacity: 1; animation: hero-progress 4.5s linear forwards; }
 .hero.is-paused .hero-thumb.active .hero-progress { animation-play-state: paused; }
 @keyframes hero-progress { to { transform: scaleX(1); } }
 
