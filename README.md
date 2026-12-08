@@ -103,6 +103,7 @@ Customers don't need an account on the website. When an admin adds an employee, 
 | `scripts/update-specs.mjs` | Fetches missing PC requirements from Steam |
 | `test/payment.test.mjs` | Payment tests |
 | `test/store.test.mjs` | Saved data, key tracking and staff access tests |
+| `test/api.test.mjs` | Server API tests for employee names and edited games |
 
 After adding games to the catalog in `public/app.js`, run `node scripts/update-specs.mjs` to fetch their PC requirements.
 
