@@ -1,6 +1,6 @@
 # GameHub: Digital Games Store
 
-GameHub is a demo store for PC game activation keys. Customers browse 100 games, pay by scanning a QR code, and receive their keys after an admin has checked the payment. Admins manage games, stock, employees, orders and reports.
+GameHub is a demo store for PC game activation keys. Customers browse 100 games, pay by scanning a QR code, and receive their keys after staff have checked the payment. Admins and employees manage games, suppliers, keys, orders and reports.
 
 **Live site:** https://digital-games-2gku.onrender.com
 
@@ -10,21 +10,24 @@ GameHub is a demo store for PC game activation keys. Customers browse 100 games,
 
 **Customers**
 
-- Browse 100 games with a featured slideshow, search, filters, sorting, and grid, list or compact views
+- Browse 100 games with a featured slideshow, search, filters, sorting, and grid, list or compact views with 20 games per page
 - See the price, discount, stock, and minimum and recommended PC requirements for a game
 - Save games to a wishlist and buy several at once from the cart
 - Pay with a simulated eSewa or Khalti QR code, or a test card
-- Follow their own orders and copy their activation keys
+- Follow their own orders, copy their activation keys and see how to redeem them
 
-**Admins**
+**Staff**
 
-- Log in to a separate admin area
-- Check the payment for each order, then send the key
-- Add, edit and delete games, and restock keys
-- Add, deactivate and remove employees
-- See revenue, orders, best sellers, payment methods and low stock
-- Reset the demo data
+What an employee sees depends on the permissions an admin gives them.
 
+| Permission | Allows |
+| --- | --- |
+| View reports | Revenue, orders, keys sold, best sellers, payment methods and low stock |
+| Manage games and categories | Add, edit and delete games, categories and platforms |
+| Manage suppliers and keys | Add and edit suppliers, restock keys, and trace each key to its game, supplier and order |
+| Manage orders and payments | Check the payment for each order, then send the key |
+
+Managers start with all four. Moderators start with games and orders. Admins have everything, and only they can manage employees and reset the demo data.
 The layout works on phones and desktops, supports keyboard use, and respects the reduced-motion setting.
 
 ## Built with
@@ -47,11 +50,11 @@ The layout works on phones and desktops, supports keyboard use, and respects the
 
 | Step | Who | What happens | Order status |
 | --- | --- | --- | --- |
-| 1 | Customer | Checks out and gets a QR code, valid for 5 minutes | Pending |
+| 1 | Customer | Enters a name and email, checks out and gets a QR code, valid for 5 minutes | Pending |
 | 2 | Customer | Scans it with a phone, enters the demo PIN and taps **Pay** | Pending |
 | 3 | Server | Accepts or refuses the payment, and the store page updates by itself | Paid, needs key |
-| 4 | Admin | Opens **Orders**, selects **Check payment**, then **Send key to customer** | Completed |
-| 5 | Customer | Sees the activation key in **Orders** | Completed |
+| 4 | Staff | Opens **Orders**, selects **Check payment**, then **Send key to customer** | Completed |
+| 5 | Customer | Gets a notification on **Orders**, then sees the activation key and how to redeem it there | Completed |
 
 Keys can only be sent for paid orders. Customers see step 3 as "Paid, awaiting key". If a payment fails, the order stays Pending and the customer can try again.
 
@@ -68,21 +71,23 @@ The demo wallet starts with $500, is shared by everyone using the same server, a
 - **Live site:** works from any network.
 - **Your computer:** the phone must be on the same Wi-Fi, or the computer must use the phone's hotspot. Allow Node.js through Windows Firewall if asked. Campus and guest Wi-Fi often block this.
 
-### Show the customer and admin together
+### Show the customer and staff together
 
-Orders are saved in the browser that placed them. Open the store in two tabs of the same browser, log in as admin in one, and both tabs stay up to date.
+Orders are saved in the browser that placed them. Open the store in two tabs of the same browser, log in as staff in one, and both tabs stay up to date.
 
 ## Demo accounts
 
 | Used for | Username | Password |
 | --- | --- | --- |
-| **Admin login** on the website | `rohit` | `admin123!` |
+| **Staff login** on the website: admin | `rohit` | `admin123!` |
+| **Staff login** on the website: manager | `saurav` | `test123!` |
+| **Staff login** on the website: moderator | `sumit` or `ashwani` | `test123!` |
 | Server API: administrator | `rohit` | `test123!` |
 | Server API: employee | `saurav` | `test123!` |
 | Server API: employee (catalog and orders) | `sumit` | `test123!` |
 | Server API: customer | `ashwani` | `test123!` |
 
-Customers don't need an account on the website. These passwords are public, so never reuse them anywhere else.
+Customers don't need an account on the website. When an admin adds an employee, the form shows a generated password for them. These passwords are public, so never reuse them anywhere else.
 
 ## Project files
 
@@ -97,6 +102,7 @@ Customers don't need an account on the website. These passwords are public, so n
 | `public/specs.js` | PC requirements for the games |
 | `scripts/update-specs.mjs` | Fetches missing PC requirements from Steam |
 | `test/payment.test.mjs` | Payment tests |
+| `test/store.test.mjs` | Saved data, key tracking and staff access tests |
 
 After adding games to the catalog in `public/app.js`, run `node scripts/update-specs.mjs` to fetch their PC requirements.
 
@@ -106,7 +112,7 @@ After adding games to the catalog in `public/app.js`, run `node scripts/update-s
 npm test
 ```
 
-The tests cover successful payments, wrong PINs, low balance, and cancelled or invalid payments.
+The tests cover successful payments, wrong PINs, low balance, and cancelled or invalid payments. They also check that older saved data is upgraded correctly and that deactivated employees lose access.
 
 ## Settings
 
@@ -128,7 +134,8 @@ A static host such as GitHub Pages can show the `public` folder, but QR payments
 ## Current limits
 
 - Website data, including orders, stock and games, is stored in each visitor's browser. Different visitors and devices don't share it.
-- The website's admin login runs in the browser, so it is a demonstration and not real security.
+- The website's staff login and permissions run in the browser, and employee passwords are stored there as plain text. They are a demonstration and not real security.
+- The activation keys are generated samples and can't be redeemed.
 - `server.js` also has an API with accounts, hashed passwords, roles and SQLite storage. The website doesn't use it yet, and its sample catalog has 50 games.
 - Real sales would need a payment provider, with orders and admin access checked on the server.
 
