@@ -67,3 +67,18 @@ test('only active employees get staff access', () => {
   assert.equal(load(s, '2').role, 'Customer');
   assert.equal(load({ ...s, role: 'Admin' }).role, 'Customer', 'a saved role is ignored');
 });
+
+test('Stardew Valley leaves saves that had it, but sold keys stay', () => {
+  const old = load();
+  const { length } = old.games;
+  old.games.push({ ...old.games[0], id: 101, title: 'Stardew Valley', stock: 1 });
+  old.keys.push({ code: 'SOLD', gameId: 101, supplierId: 1, orderId: 'ORD-1' }, { code: 'UNSOLD', gameId: 101, supplierId: 1 });
+  old.cart = { 101: 1, 4: 1 };
+  old.wishlist = [4, 101];
+  old.catalogMax = 101;
+  const s = load(old);
+  assert.equal(s.games.length, length);
+  assert.deepEqual(s.keys.filter((k) => k.gameId === 101).map((k) => k.code), ['SOLD']);
+  assert.deepEqual(s.cart, { 4: 1 });
+  assert.deepEqual(s.wishlist, [4]);
+});
