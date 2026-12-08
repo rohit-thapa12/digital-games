@@ -47,6 +47,17 @@ test('an older save is upgraded without losing its data', () => {
   assert.deepEqual(load(s).keys, s.keys, 'a second load changes nothing');
 });
 
+test('a built-in game released after a save arrives with its keys', () => {
+  const old = load();
+  const added = old.games.find((g) => g.id === old.catalogMax);
+  old.games = old.games.filter((g) => g !== added);
+  old.keys = old.keys.filter((k) => k.gameId !== added.id);
+  old.catalogMax -= 1;
+  const s = load(old);
+  checkKeys(s);
+  assert.equal(s.keys.filter((k) => k.gameId === added.id).length, added.stock);
+});
+
 test('only active employees get staff access', () => {
   const s = load();
   assert.equal(load(s).role, 'Customer');
