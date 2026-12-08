@@ -105,6 +105,7 @@ const DEFAULT_GAMES = [
   { id: 98, title: "DEATH STRANDING DIRECTOR'S CUT", price: 39.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.3, stock: 16, salesCount: 84, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1850570/header.jpg", description: "Reconnect a fractured America one perilous delivery at a time." },
   { id: 99, title: "Batman: Arkham Knight", price: 19.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.5, stock: 23, salesCount: 121, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/208650/header.jpg", description: "Glide and drive the Batmobile through Gotham in the Arkham saga's finale." },
   { id: 100, title: "Cuphead", price: 19.99, genre: "Action", platform: "PC", launcher: "Steam", rating: 4.4, stock: 30, salesCount: 73, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg", description: "Tough run-and-gun boss battles drawn like a 1930s cartoon." },
+  { id: 101, title: "Stardew Valley", price: 14.99, discount: 10, genre: "RPG", platform: "PC", launcher: "Steam", rating: 4.8, stock: 20, salesCount: 0, image: "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg", description: "Build a farm, make friends and explore a quiet country valley." },
 ];
 const CATALOG_MAX = Math.max(...DEFAULT_GAMES.map((g) => g.id));
 
@@ -198,10 +199,10 @@ function upgradeState(s) {
   s.platforms ??= structuredClone(DEFAULT_PLATFORMS);
   s.notifications = (s.notifications || []).map((n) => (typeof n === 'string' ? { to: n.startsWith('Order #') ? 'orders' : 'customer', text: n } : n));
 
+  const supplierOf = (gameId) => s.suppliers[gameId % s.suppliers.length]?.id;
   if (!s.keys) {
     s.suppliers = structuredClone(DEFAULT_SUPPLIERS);
     s.keys = [];
-    const supplierOf = (gameId) => DEFAULT_SUPPLIERS[gameId % DEFAULT_SUPPLIERS.length].id;
     for (const o of s.orders) {
       if (o.id === 'ORD-4820' && o.paymentRef === SAMPLE_PAYMENT.paymentRef) o.reserved = true;
       for (const i of o.items) {
@@ -211,7 +212,6 @@ function upgradeState(s) {
       }
     }
     for (const g of s.games) {
-      makeKeys(s, g, g.stock, supplierOf(g.id));
       // Console games used to name a PC launcher.
       const original = DEFAULT_GAMES.find((d) => d.id === g.id && d.platform === g.platform && d.platform !== 'PC');
       if (original) g.launcher = original.launcher;
@@ -219,6 +219,10 @@ function upgradeState(s) {
     s.inventoryLogs = (s.inventoryLogs || []).filter((l) => l.label !== 'Holiday Flash Bundle Allocation'); // no such sale
     delete s.soldKeysTotal; // now counted from the keys
   }
+  // Every game in stock needs its keys, including built-in games released after this save.
+  const available = {};
+  for (const k of s.keys) if (!k.orderId) available[k.gameId] = (available[k.gameId] || 0) + 1;
+  for (const g of s.games) if (g.stock > (available[g.id] || 0)) makeKeys(s, g, g.stock - (available[g.id] || 0), supplierOf(g.id));
   s.role = sessionRole(s.employees); // a saved role never grants staff access
   return s;
 }
@@ -456,8 +460,8 @@ function render() {
 
         <div class="role-box">
           ${isStaff()
-    ? `<p class="role-title">${esc(userName)} · ${esc(me().role)}</p><button type="button" class="btn btn-sm btn-block" data-logout><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>`
-    : '<p class="role-title">Store staff</p><button type="button" class="btn btn-sm btn-block" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i> Staff login</button>'}
+      ? `<p class="role-title">${esc(userName)} · ${esc(me().role)}</p><button type="button" class="btn btn-sm btn-block" data-logout><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>`
+      : '<p class="role-title">Store staff</p><button type="button" class="btn btn-sm btn-block" data-nav="login"><i class="fa-solid fa-lock" aria-hidden="true"></i> Staff login</button>'}
         </div>
 
         <div class="side-footer">
@@ -485,7 +489,7 @@ function render() {
               ${genres().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-genre="${esc(x)}"><i class="fa-solid ${genreIcon(x)}" aria-hidden="true"></i>${esc(x)}</button>`).join('')}
               <div class="menu-sep" role="separator"></div>
               <div class="menu-heading" role="presentation">Platforms</div>
-              ${platforms().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-plat="${esc(x)}">${esc(x)}</button>`).join('')}
+              ${platforms().map((x) => `<button type="button" role="menuitem" tabindex="-1" data-browse-plat="${esc(x)}">${platIcon(x)}${esc(x)}</button>`).join('')}
               <div class="menu-sep" role="separator"></div>
               <button type="button" role="menuitem" tabindex="-1" data-browse-all>All games</button>
             </div>
@@ -639,6 +643,11 @@ const genres = () => state.categories.map((c) => c.name);
 const platforms = () => state.platforms.map((p) => p.name);
 const GENRE_ICONS = { Action: 'fa-bolt', RPG: 'fa-dragon', FPS: 'fa-crosshairs', Horror: 'fa-skull', Fighting: 'fa-hand-fist', Strategy: 'fa-chess-knight' };
 const genreIcon = (name) => GENRE_ICONS[name] || 'fa-tag';
+// Font Awesome has no free Nintendo logo, so Nintendo and platforms added by staff get a gamepad.
+const PLATFORM_ICONS = { PC: 'fa-solid fa-desktop', PlayStation: 'fa-brands fa-playstation', Xbox: 'fa-brands fa-xbox', Steam: 'fa-brands fa-steam' };
+const platIcon = (name) => `<i class="${PLATFORM_ICONS[name] || 'fa-solid fa-gamepad'} plat-icon" aria-hidden="true"></i>`;
+// Where only the launcher is named, Steam games show Steam's logo instead of the PC icon.
+const launcherIcon = (g) => platIcon(g.platform === 'PC' && g.launcher === 'Steam' ? 'Steam' : g.platform);
 
 function featuredGames() {
   return [...state.games].filter((g) => g.stock > 0).sort((a, b) => b.salesCount - a.salesCount).slice(0, 5);
@@ -675,7 +684,7 @@ function viewHero() {
               <p class="hero-desc">${esc(f.description)}</p>
               <div class="hero-meta">
                 <span><i class="fa-solid fa-star" aria-hidden="true"></i> ${f.rating}</span>
-                <span>${esc(f.platform)} · ${esc(f.launcher)}</span>
+                <span>${platIcon(f.platform)} ${esc(f.platform)} · ${esc(f.launcher)}</span>
               </div>
               <div class="hero-actions">
                 ${priceBlock(f, 'price-lg')}
@@ -791,7 +800,7 @@ function viewStorefront() {
             ${platforms().map((p) => `
               <label class="check-row">
                 <input type="checkbox" data-filter-plat="${esc(p)}" ${selectedPlatforms.includes(p) ? 'checked' : ''}>
-                <span>${esc(p)}</span>
+                <span>${platIcon(p)} ${esc(p)}</span>
               </label>
             `).join('')}
           </fieldset>
@@ -886,7 +895,7 @@ function renderStoreGames(list) {
           <div class="compact-row">
             <div class="compact-left">
               ${titleBtn(g, 'compact-title')}
-              <span class="compact-meta">${esc(g.genre)} · ${esc(g.launcher)}</span>
+              <span class="compact-meta">${esc(g.genre)} · ${launcherIcon(g)} ${esc(g.launcher)}</span>
             </div>
             <div class="compact-right">
               ${priceBlock(g)}
@@ -915,7 +924,7 @@ function renderStoreGames(list) {
               <p class="list-desc">${esc(g.description)}</p>
               <div class="tag-row">
                 <span class="pill">${esc(g.genre)}</span>
-                <span class="pill">${esc(g.platform)} · ${esc(g.launcher)}</span>
+                <span class="pill">${platIcon(g.platform)} ${esc(g.platform)} · ${esc(g.launcher)}</span>
                 <span class="pill ${g.stock > 0 ? (g.stock < 10 ? 'warn' : 'ok') : 'bad'}">${g.stock > 0 ? `${g.stock} in stock` : 'Sold out'}</span>
               </div>
               <div class="card-actions">
@@ -943,7 +952,7 @@ function renderStoreGames(list) {
           <div class="card-body">
             ${titleBtn(g)}
             <div class="card-meta">
-              <span>${esc(g.genre)} · ${esc(g.launcher)}</span>
+              <span>${esc(g.genre)} · ${launcherIcon(g)} ${esc(g.launcher)}</span>
               <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating}</span>
             </div>
             <div class="card-actions">
@@ -1320,7 +1329,7 @@ function viewManageGames() {
         <article class="game-card">
           <div class="cover-box">
             ${coverImg(g)}
-            <span class="plat-float">${esc(g.platform)} · ${esc(g.launcher)}</span>
+            <span class="plat-float">${platIcon(g.platform)} ${esc(g.platform)} · ${esc(g.launcher)}</span>
           </div>
           <div class="card-body">
             <h3 class="card-title">${esc(g.title)}</h3>
@@ -1633,7 +1642,7 @@ function formModal(title, fields, button, save, large) {
   return box;
 }
 
-const SPEC_FIELDS = [['os', 'OS'], ['processor', 'Processor'], ['memory', 'Memory'], ['graphics', 'Graphics'], ['storage', 'Storage']];
+const SPEC_FIELDS = [['os', 'OS', 'fa-brands fa-windows'], ['processor', 'Processor', 'fa-solid fa-microchip'], ['memory', 'Memory', 'fa-solid fa-memory'], ['graphics', 'Graphics', 'fa-solid fa-display'], ['storage', 'Storage', 'fa-solid fa-hard-drive']];
 
 function openGameDetailModal(id) {
   const g = state.games.find((x) => x.id === Number(id));
@@ -1650,7 +1659,7 @@ function openGameDetailModal(id) {
       <div>
         <div class="tag-row">
           <span class="pill">${esc(g.genre)}</span>
-          <span class="pill">${esc(g.platform)}</span>
+          <span class="pill">${platIcon(g.platform)} ${esc(g.platform)}</span>
           <span class="pill">${esc(g.launcher)} key</span>
           <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${g.rating} / 5</span>
         </div>
@@ -1663,7 +1672,7 @@ function openGameDetailModal(id) {
               <h5 class="spec-tier" id="spec-${tier}">${label}</h5>
               ${specs[tier] && Object.keys(specs[tier]).length ? `
                 <dl class="spec-list">
-                  ${SPEC_FIELDS.map(([k, name]) => `<div><dt>${name}</dt><dd>${esc(specs[tier][k] || 'Not listed')}</dd></div>`).join('')}
+                  ${SPEC_FIELDS.map(([k, name, icon]) => `<div><dt><i class="${icon}" aria-hidden="true"></i>${name}</dt><dd>${esc(specs[tier][k] || 'Not listed')}</dd></div>`).join('')}
                 </dl>` : '<p class="spec-empty">Not listed by the publisher.</p>'}
             </section>`).join('')}
         </div>
@@ -1853,7 +1862,7 @@ async function startQr(id) {
     const { token, url, expiresAt } = await payApi('', { orderId: id, amount: order.amount, method });
     const now = findOrder(id);
     if (canPay(now) && !now.pay && now.method === method) now.pay = { token, url, expiresAt };
-    else payApi(`/${token}/cancel`, {}).catch(() => {}); // the customer moved on; an unseen code just expires
+    else payApi(`/${token}/cancel`, {}).catch(() => { }); // the customer moved on; an unseen code just expires
   } catch {
     const now = findOrder(id);
     if (canPay(now) && now.method === method) now.paymentNote = 'QR payment could not start because the store server is not reachable. Start it with "node server.js", or pay with the test card.';
@@ -2317,15 +2326,15 @@ function wire() {
       const box = openModal(`Order #${o.id}`, `
         <ul class="plain-list" style="margin-bottom:16px">
           ${[
-    ['Status', statusLabel(o.status)],
-    ['Customer', buyerName(o)],
-    ...(o.buyer ? [['Email', o.buyer.email]] : []),
-    ['Ordered', o.date],
-    ['Items', o.items.map((i) => `${i.title} × ${i.qty}`).join(', ')],
-    ['Amount', cash(o.amount)],
-    ['Payment method', o.method],
-    ...(o.status === 'Pending' ? [] : [['Payment reference', o.paymentRef || 'Not recorded'], ['Paid at', o.paidAt || 'Not recorded']]),
-  ].map(([k, v]) => `<li><span class="muted">${k}</span><b style="text-align:right">${esc(v)}</b></li>`).join('')}
+          ['Status', statusLabel(o.status)],
+          ['Customer', buyerName(o)],
+          ...(o.buyer ? [['Email', o.buyer.email]] : []),
+          ['Ordered', o.date],
+          ['Items', o.items.map((i) => `${i.title} × ${i.qty}`).join(', ')],
+          ['Amount', cash(o.amount)],
+          ['Payment method', o.method],
+          ...(o.status === 'Pending' ? [] : [['Payment reference', o.paymentRef || 'Not recorded'], ['Paid at', o.paidAt || 'Not recorded']]),
+        ].map(([k, v]) => `<li><span class="muted">${k}</span><b style="text-align:right">${esc(v)}</b></li>`).join('')}
         </ul>
         ${o.status === 'Completed' ? o.keys.map((k) => `
           <div class="key-item">
@@ -2337,8 +2346,8 @@ function wire() {
             <button type="button" class="btn btn-sm" data-copy="${esc(k.code)}" data-copy-label="Copy" aria-label="Copy key for ${esc(k.title)}"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy</button>
           </div>
         `).join('') + redeemHelp(o.keys)
-    : toSend ? '<button type="button" class="btn btn-primary btn-lg btn-block" id="send-key"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send key to customer</button>'
-      : `<p class="muted">${o.status === 'Pending' ? 'Not paid yet. A key can only be sent after payment.' : AWAITING_KEY}</p>`}
+          : toSend ? '<button type="button" class="btn btn-primary btn-lg btn-block" id="send-key"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send key to customer</button>'
+            : `<p class="muted">${o.status === 'Pending' ? 'Not paid yet. A key can only be sent after payment.' : AWAITING_KEY}</p>`}
       `);
       wireCopy(box);
       if (toSend) $('#send-key', box).onclick = () => { if (sendKey(o.id)) box.remove(); };
