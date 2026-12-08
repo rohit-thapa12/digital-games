@@ -45,6 +45,24 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.modal-open { overflow: hidden; }
+/* Soft drifting background. Only transform moves, so the gradients are painted once. */
+body::before, body::after {
+  content: ''; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+body::before {
+  background:
+    radial-gradient(40% 45% at 30% 25%, rgba(184, 241, 58, 0.13), transparent),
+    radial-gradient(40% 45% at 75% 75%, rgba(61, 220, 151, 0.12), transparent);
+}
+body::after {
+  background: radial-gradient(45% 50% at 70% 30%, rgba(56, 132, 255, 0.16), transparent);
+  animation-duration: 32s; animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  from { transform: translate(-10%, -8%); }
+  to { transform: translate(10%, 8%) scale(1.15); }
+}
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.015em; font-weight: 700; }
 h1 { font-size: clamp(24px, 2.6vw, 30px); }
@@ -76,9 +94,10 @@ legend { padding: 0; }
 .skip-link:focus { top: 12px; }
 
 .loading {
-  display: grid; place-items: center; min-height: 100dvh;
-  font-weight: 800; letter-spacing: 0.3em; color: var(--faint);
+  display: grid; place-content: center; justify-items: center; gap: 18px; min-height: 100dvh;
 }
+.loading .mark { width: 88px; height: 88px; border-radius: 22px; }
+.loading .brand-name { font-size: 32px; }
 
 /* ---------- Buttons & inputs ---------- */
 .btn {
@@ -185,18 +204,26 @@ select.input, .field select { padding-right: 30px; }
 
 .sidebar {
   position: sticky; top: 0; height: 100dvh;
-  background: var(--bg-2); border-right: 1px solid var(--line);
+  background: rgba(14, 17, 23, 0.6); border-right: 1px solid var(--line);
   padding: 18px 12px; display: flex; flex-direction: column; gap: 18px;
   overflow-y: auto; z-index: 40;
 }
-.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px; text-align: left; border-radius: var(--radius-sm); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px; text-align: left; border-radius: var(--radius-sm); }
 .mark {
-  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
-  background: var(--accent); color: var(--accent-ink);
-  display: grid; place-items: center; font-size: 17px;
+  position: relative; overflow: hidden; flex-shrink: 0;
+  width: 52px; height: 52px; border-radius: 13px;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2311160a' d='M10 8h12a7 7 0 0 1 6.9 6l1 6.4a3.7 3.7 0 0 1-6.5 3L20.4 20h-8.8l-3 3.4a3.7 3.7 0 0 1-6.5-3l1-6.4A7 7 0 0 1 10 8z'/%3E%3Cpath stroke='%23b8f13a' stroke-width='2.2' stroke-linecap='round' d='M11 11.4v5.2M8.4 14h5.2'/%3E%3Cg fill='%23b8f13a'%3E%3Ccircle cx='19.4' cy='15.6' r='1.6'/%3E%3Ccircle cx='23' cy='12.4' r='1.6'/%3E%3C/g%3E%3C/svg%3E") center / 84% no-repeat;
 }
-.brand-name { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-.brand-sub { display: block; font-size: 11px; color: var(--faint); font-weight: 500; }
+.is-loading .mark { animation: logo-pulse 1.4s ease-in-out infinite; }
+.is-loading .mark::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  animation: logo-sweep 1.4s var(--ease-in-out) infinite;
+}
+@keyframes logo-pulse { 50% { transform: scale(0.92); } }
+@keyframes logo-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.brand-name { display: block; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.brand-sub { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
 
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
@@ -763,7 +790,7 @@ select.input, .field select { padding-right: 30px; }
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
-    position: fixed; left: 0; top: 0; bottom: 0; width: 272px; height: 100dvh;
+    position: fixed; left: 0; top: 0; bottom: 0; width: 272px; height: 100dvh; background: var(--bg-2);
     transform: translateX(-100%); visibility: hidden;
     transition: transform 0.25s var(--ease), visibility 0.25s; z-index: 70;
   }
@@ -837,4 +864,6 @@ select.input, .field select { padding-right: 30px; }
   .hero.instant .hero-bg, .hero.instant .hero-slide > * { transition-duration: 0s !important; }
   .game-card .cover-img, .hero-bg, .hero-slide > *, [data-reveal], .menu, .to-top, .magnetic { transform: none !important; }
   .hero-progress, .game-card::before { display: none; }
+  body::before, body::after, .mark, .mark::after { animation: none !important; }
+  .mark::after { display: none; }
 }
