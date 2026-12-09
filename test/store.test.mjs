@@ -60,6 +60,16 @@ test('a built-in game released after a save arrives with its keys', () => {
   assert.equal(s.keys.filter((k) => k.gameId === added.id).length, added.stock);
 });
 
+test('saves with the old, broken Steam covers get the new links', () => {
+  const old = load();
+  const bf = old.games.find((g) => g.id === 37);
+  bf.image = 'https://cdn.cloudflare.steamstatic.com/steam/apps/2807960/header.jpg';
+  old.games.find((g) => g.id === 4).image = 'https://example.com/my-own-cover.jpg';
+  const s = load(old);
+  assert.match(s.games.find((g) => g.id === 37).image, /store_item_assets\/steam\/apps\/2807960\/\w+\/header\.jpg$/);
+  assert.equal(s.games.find((g) => g.id === 4).image, 'https://example.com/my-own-cover.jpg', 'a cover the Admin chose stays');
+});
+
 test('only active employees get staff access', () => {
   const s = load();
   assert.equal(load(s).role, 'Customer');
