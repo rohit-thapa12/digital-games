@@ -22,7 +22,7 @@ What an employee sees depends on the permissions an admin gives them.
 
 | Permission | Allows |
 | --- | --- |
-| View reports | Revenue, orders, keys sold, best sellers, payment methods and low stock |
+| View reports | Revenue, orders, keys sold, best sellers, payment methods and low stock, with a sales report to download as a spreadsheet (CSV) |
 | Manage games and categories | Add, edit and delete games, categories and platforms |
 | Manage suppliers and keys | Add and edit suppliers, restock keys, and trace each key to its game, supplier and order |
 | Manage orders and payments | Check the payment for each order, then send the key |
