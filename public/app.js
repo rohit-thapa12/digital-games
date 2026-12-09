@@ -1518,8 +1518,29 @@ function viewOrders() {
 }
 
 /* ---------------- Screen 10: Reports & Analytics ---------------- */
+const paidOrders = () => state.orders.filter((o) => ['Processing', 'Completed'].includes(o.status));
+
+// One row per order. Customer names are left out: seeing reports doesn't include seeing customers.
+function reportCsv(orders) {
+  const cell = (value) => {
+    const text = String(value ?? '');
+    return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`; // the ' stops spreadsheets running text as a formula
+  };
+  const rows = orders.map((o) => [o.id, o.date, o.items.map((i) => `${i.title} x ${i.qty}`).join('; '), o.method, o.status === 'Processing' ? 'Paid, needs key' : o.status, Number(o.amount || 0).toFixed(2)]);
+  return [['Order', 'Date', 'Games', 'Payment method', 'Status', 'Amount ($)'], ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+}
+
+function downloadReport() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff', reportCsv(paidOrders())], { type: 'text/csv' })); // \ufeff makes Excel read it as UTF-8
+  link.download = 'gamehub-sales-report.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  toast('Sales report downloaded');
+}
+
 function viewReports() {
-  const paid = state.orders.filter((o) => ['Processing', 'Completed'].includes(o.status));
+  const paid = paidOrders();
   const revenue = paid.reduce((s, o) => s + Number(o.amount || 0), 0);
   const avg = paid.length ? revenue / paid.length : 0;
   const lowStock = state.games.filter((g) => g.stock < 10).sort((a, b) => a.stock - b.stock);
@@ -1547,6 +1568,7 @@ function viewReports() {
         <h1>Reports</h1>
         <p class="view-sub">Live figures from orders and inventory stored in this browser.</p>
       </div>
+      <button type="button" class="btn btn-primary" id="download-report" ${paid.length ? '' : 'disabled'}><i class="fa-solid fa-download" aria-hidden="true"></i> Download report</button>
     </div>
 
     <div class="kpi-grid">
@@ -2221,6 +2243,7 @@ function wire() {
 
   // Screen 5 Copy Keys
   wireCopy(document);
+  $('#download-report')?.addEventListener('click', downloadReport);
   // Screen 6 Employees
   const es = $('#emp-search');
   if (es) {
