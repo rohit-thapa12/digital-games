@@ -17,6 +17,8 @@ function load(saved, session) {
   return JSON.parse(vm.runInContext(`${code}\nJSON.stringify(loadState())`, context));
 }
 
+const reportCsv = vm.runInNewContext(`(${source.match(/^function reportCsv[\s\S]*?^}/m)[0]})`);
+
 function checkKeys(s) {
   assert.equal(new Set(s.keys.map((k) => k.code)).size, s.keys.length, 'key codes are unique');
   for (const g of s.games) assert.equal(s.keys.filter((k) => k.gameId === g.id && !k.orderId).length, g.stock, g.title);
@@ -81,4 +83,16 @@ test('Stardew Valley leaves saves that had it, but sold keys stay', () => {
   assert.deepEqual(s.keys.filter((k) => k.gameId === 101).map((k) => k.code), ['SOLD']);
   assert.deepEqual(s.cart, { 4: 1 });
   assert.deepEqual(s.wishlist, [4]);
+});
+
+test('the sales report has one safe row per order and no customer names', () => {
+  const order = { id: 'ORD-1', date: 'Dec 9, 08:00 AM', customer: 'Customer', buyer: { name: 'Secret Name' }, method: 'eSewa', status: 'Processing', amount: 59.9 };
+  const rows = reportCsv([
+    { ...order, items: [{ title: 'The "Best", Game', qty: 2 }, { title: 'Hades', qty: 1 }] },
+    { ...order, id: 'ORD-2', status: 'Completed', items: [{ title: '=1+1', qty: 1 }] },
+  ]).split('\r\n');
+  assert.equal(rows.length, 3);
+  assert.equal(rows[1], '"ORD-1","Dec 9, 08:00 AM","The ""Best"", Game x 2; Hades x 1","eSewa","Paid, needs key","59.90"');
+  assert.match(rows[2], /"'=1\+1 x 1","eSewa","Completed"/);
+  assert.doesNotMatch(rows.join(), /Secret Name/);
 });
