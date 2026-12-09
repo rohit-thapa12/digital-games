@@ -104,8 +104,9 @@ Customers don't need an account on the website. When an admin adds an employee, 
 | `test/payment.test.mjs` | Payment tests |
 | `test/store.test.mjs` | Saved data, key tracking and staff access tests |
 | `test/api.test.mjs` | Server API tests for employee names and edited games |
-| `docs/` | UML diagrams: use case, class, and an activity and a sequence diagram for each user story (SVG, PNG and PDF) |
-| `docs/staruml/` | The same diagrams as StarUML projects that can be edited |
+| `testing/GameHub-test-matrix.xlsx` | Test matrix: unit, integration, system and user acceptance test cases with inputs, expected and actual outputs |
+| `design/` | UML diagrams: use case, class, and an activity and a sequence diagram for each user story (SVG, PNG and PDF) |
+| `design/staruml/` | The same diagrams as StarUML projects that can be edited |
 
 After adding games to the catalog in `public/app.js`, run `node scripts/update-specs.mjs` to fetch their PC requirements.
 
